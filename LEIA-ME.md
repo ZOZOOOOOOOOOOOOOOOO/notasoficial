@@ -13,3 +13,7 @@ Site estático. Publique a pasta inteira (com `index.html` na raiz) na Vercel, N
 7. Publique de novo. No site, toque em **Criar conta**, depois entre com o mesmo e-mail no celular e no PC.
 
 Nunca coloque a chave `service_role` neste projeto. Use apenas a `anon`.
+
+## Instalar como app
+
+Com o site publicado (https), o Chrome mostra o botão de instalar na barra de endereço (computador) ou em "Adicionar à tela inicial" (celular). No iPhone, use Compartilhar > Adicionar à Tela de Início. Também aparece o link "Instalar app" na barra lateral quando o navegador permite.

@@ -13,7 +13,7 @@ PG.forEach(function(k){data[k]=(data[k]||[]).map(nu)});
 function canon(o){return JSON.stringify(o,function(k,v){if(v&&typeof v==='object'&&!Array.isArray(v)){return Object.keys(v).sort().reduce(function(a,x){a[x]=v[x];return a},{})}return v})}
 function local(){try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem('anotacoes_del',JSON.stringify(del))}catch(e){}}
 function setSync(s){var el=document.getElementById('sync');if(el)el.textContent=s}
-function push(){if(!dbDoc)return;setSync('Sincronizando…');clearTimeout(pushT);pushT=setTimeout(function(){dbDoc.set({data:data,del:del,u:Date.now()}).then(function(){setSync('Sincronizado')}).catch(function(){setSync('Falha ao sincronizar')})},700)}
+function push(){if(!dbDoc)return;setSync('Sincronizando…');clearTimeout(pushT);pushT=setTimeout(function(){dbDoc.set({data:data,del:del,u:Date.now()}).then(function(){setSync('Sincronizado')}).catch(function(e){setSync('Falha: '+((e&&e.message)||'erro desconhecido'))})},700)}
 function save(){local();push()}
 function merge(r){
   if(!r)return false;var before=canon([data,del]);
@@ -97,7 +97,7 @@ nav();render(true);themeUI();
   function pull(){
     if(!uid)return;
     sb.from('notas').select('conteudo').eq('user_id',uid).maybeSingle().then(function(res){
-      if(res.error){setSync('Sem conex\u00e3o. Salvo neste aparelho');return}
+      if(res.error){setSync('Falha ao ler: '+(res.error.message||'erro'));return}
       applyRemote(res.data?res.data.conteudo:null)
     },function(){setSync('Sem conex\u00e3o. Salvo neste aparelho')})
   }
@@ -138,4 +138,12 @@ nav();render(true);themeUI();
       else if(ev==='SIGNED_OUT'){stop()}
     },0)
   })
+})();
+
+(function(){
+  var dip=null,bt=document.getElementById('install');
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e;bt.classList.add('on')});
+  bt.onclick=function(){if(!dip)return;dip.prompt();dip.userChoice.then(function(){dip=null;bt.classList.remove('on')})};
+  window.addEventListener('appinstalled',function(){dip=null;bt.classList.remove('on')});
+  if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 })();
