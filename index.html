@@ -9,13 +9,15 @@
 </head>
 <body>
 <div class="app">
+  <div class="scrim" id="scrim"></div>
   <aside class="side">
-    <div class="brand"><span>Notas</span><button class="bell" id="bell" aria-label="Lembrete do dia"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i class="dot" id="dot"></i></button></div>
+    <div class="brand"><span>Notas</span><span class="bt"><button class="hide" id="hide">Ocultar</button><button class="bell" id="bell" aria-label="Lembrete do dia"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i class="dot" id="dot"></i></button></span></div>
     <div class="pop" id="pop"></div>
     <nav class="nav" id="nav"></nav>
     <div class="foot"><div class="sync" id="sync">Salvo neste aparelho</div><button class="out" id="out">Sair</button><div class="seg"><button id="tl">Claro</button><button id="td">Escuro</button></div></div>
   </aside>
   <main class="main" id="main"></main>
+  <button class="menuBtn" id="menuBtn">Menu</button>
 </div>
 <div class="login" id="login"><div class="lcard"><div class="lt">Entrar</div><div class="ls">Suas notas ficam sincronizadas entre celular e computador.</div><input id="lemail" type="email" placeholder="E-mail" autocomplete="email"><input id="lpass" type="password" placeholder="Senha" autocomplete="current-password"><div class="lmsg" id="lmsg"></div><div class="lbtns"><button class="add" id="lin">Entrar</button><button class="pn" id="lup">Criar conta</button></div><button class="lskip" id="lskip">Agora não</button></div></div>
 <script src="js/config.js"></script>

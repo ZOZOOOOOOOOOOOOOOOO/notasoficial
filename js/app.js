@@ -34,9 +34,9 @@ function nav(){
     h+='<button data-p="'+p.id+'" class="'+(p.id===cur?'on':'')+'">'+p.t+'</button>';
   });
   document.getElementById('nav').innerHTML=h;
-  document.querySelectorAll('#nav button').forEach(function(b){b.onclick=function(){if(b.getAttribute('data-p')!==cur)go(b.getAttribute('data-p'))}});
+  document.querySelectorAll('#nav button').forEach(function(b){b.onclick=function(){if(b.getAttribute('data-p')!==cur)go(b.getAttribute('data-p'));else if(isMobile())setMenu(false)}});
 }
-function go(id){cur=id;q='';nav();render(true)}
+function go(id){cur=id;q='';nav();render(true);if(isMobile())setMenu(false)}
 function render(anim){
   var p=PAGES.filter(function(x){return x.id===cur})[0],list=data[cur]||[];
   var f=list.filter(function(n){return (n.t+' '+n.b).toLowerCase().indexOf(q.toLowerCase())>-1});
@@ -68,6 +68,12 @@ function drawPop(){document.getElementById('pop').innerHTML='<div class="pl">Lem
 document.getElementById('dot').style.display=seen()?'none':'block';
 document.getElementById('bell').onclick=function(){var p=document.getElementById('pop');if(p.classList.contains('open')){p.classList.remove('open');return}drawPop();p.classList.add('open');document.getElementById('dot').style.display='none';try{localStorage.setItem('notas_lembrete',todayKey())}catch(e){}};
 document.addEventListener('click',function(e){if(!e.target.closest('#pop,#bell'))document.getElementById('pop').classList.remove('open')});
+function isMobile(){return matchMedia('(max-width:760px)').matches}
+function setMenu(open){document.documentElement.classList.toggle('hide-side',!open);try{localStorage.setItem('notas_menu',open?'1':'0')}catch(e){}}
+try{if(localStorage.getItem('notas_menu')==='0')document.documentElement.classList.add('hide-side')}catch(e){}
+document.getElementById('hide').onclick=function(){setMenu(false)};
+document.getElementById('menuBtn').onclick=function(){setMenu(true)};
+document.getElementById('scrim').onclick=function(){setMenu(false)};
 nav();render(true);themeUI();
 (function(){
   var cfg=window.NOTAS_CONFIG||{};
