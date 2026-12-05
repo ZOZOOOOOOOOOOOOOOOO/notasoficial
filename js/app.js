@@ -10,10 +10,11 @@ var PG=['estrategias','melhorias','gerais','p_estrategias','p_melhorias','p_gera
 try{var dr=localStorage.getItem('anotacoes_del');if(dr)del=JSON.parse(dr)}catch(e){}
 function nu(n){if(typeof n.u!=='number')n.u=parseInt(String(n.id).slice(1))||0;return n}
 PG.forEach(function(k){data[k]=(data[k]||[]).map(nu)});
-var MODES=[{id:'pessoas',t:'Pessoas',pre:'p_'},{id:'trabalho',t:'Trabalho',pre:''}];
+var MODES=[{id:'pessoal',t:'Pessoal',pre:'p_'},{id:'trabalho',t:'Trabalho',pre:''}];
 var mode=(function(){var m=null;try{m=localStorage.getItem('notas_modo')}catch(e){}
-  if(m==='pessoas'||m==='trabalho')return m;
-  return (data.estrategias.length+data.melhorias.length+data.gerais.length)?'trabalho':'pessoas'})();
+  if(m==='pessoas')m='pessoal';
+  if(m==='pessoal'||m==='trabalho')return m;
+  return (data.estrategias.length+data.melhorias.length+data.gerais.length)?'trabalho':'pessoal'})();
 function modeObj(){return MODES.filter(function(x){return x.id===mode})[0]}
 function ck(){return modeObj().pre+cur}
 function emptyData(){var o={};PG.forEach(function(k){o[k]=[]});return o}
