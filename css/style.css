@@ -149,3 +149,39 @@ h1{font-size:30px;letter-spacing:-.03em;font-weight:650}
   .pop{top:calc(62px + env(safe-area-inset-top,0px))}
   .head{padding:28px 22px 14px;flex-wrap:wrap}h1{font-size:25px}.search{width:100%}.tools{width:100%}.grid{padding:6px 22px 90px}
 }
+
+/* vidro (liquid glass) só nos botões */
+:root{
+  --gl-bg:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.58));
+  --gl-bg-soft:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.7));
+  --gl-ink:#1c1c1e;
+  --gl-ring:0 0 0 1px rgba(0,0,0,.07);
+  --gl-hi:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35);
+  --gl-sh:0 6px 18px rgba(0,0,0,.10),0 1px 3px rgba(0,0,0,.08);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --gl-bg:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.08));
+  --gl-bg-soft:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));
+  --gl-ink:#fff;
+  --gl-ring:0 0 0 1px rgba(255,255,255,.14);
+  --gl-hi:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.06);
+  --gl-sh:0 8px 22px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.3)}}
+:root[data-theme="dark"]{
+  --gl-bg:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.08));
+  --gl-bg-soft:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));
+  --gl-ink:#fff;
+  --gl-ring:0 0 0 1px rgba(255,255,255,.14);
+  --gl-hi:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.06);
+  --gl-sh:0 8px 22px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.3)}
+
+.add,.lgo,.menuBtn{background:var(--gl-bg);color:var(--gl-ink);border:0;
+  backdrop-filter:blur(16px) saturate(190%);-webkit-backdrop-filter:blur(16px) saturate(190%);
+  box-shadow:var(--gl-ring),var(--gl-hi),var(--gl-sh);transition:transform .15s,filter .2s,opacity .2s}
+.add:hover,.lgo:hover:not(:disabled){filter:brightness(1.05)}
+.pn,.bell:hover,.hide:hover{background:var(--gl-bg-soft);color:var(--gl-ink);
+  backdrop-filter:blur(12px) saturate(180%);-webkit-backdrop-filter:blur(12px) saturate(180%);
+  box-shadow:var(--gl-ring),var(--gl-hi)}
+.pn:hover{filter:brightness(1.05)}
+.nav button.on,.seg button.on,.lseg button.on{background:var(--gl-bg-soft);color:var(--gl-ink);
+  backdrop-filter:blur(12px) saturate(180%);-webkit-backdrop-filter:blur(12px) saturate(180%);
+  box-shadow:var(--gl-ring),var(--gl-hi),0 2px 8px rgba(0,0,0,.08)}
