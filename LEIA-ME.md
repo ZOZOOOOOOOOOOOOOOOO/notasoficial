@@ -10,7 +10,8 @@ Site estático. Publique a pasta inteira (com `index.html` na raiz) na Vercel, N
 4. Abra `js/config.js` e cole os dois valores entre as aspas.
 5. Authentication > URL Configuration: em **Site URL**, coloque o endereço do seu site publicado.
 6. (Opcional) Authentication > Providers > Email: desative "Confirm email" para entrar logo após criar a conta.
-7. Publique de novo. No site, toque em **Criar conta**, depois entre com o mesmo e-mail no celular e no PC.
+7. Se você já tinha rodado o `supabase.sql` antes, rode também o `supabase-realtime.sql` (liga a sincronização instantânea; sem ele o app continua funcionando, só mais devagar).
+8. Publique de novo. No site, toque em **Criar conta**, depois entre com o mesmo e-mail no celular e no PC.
 
 Nunca coloque a chave `service_role` neste projeto. Use apenas a `anon`.
 

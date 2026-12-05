@@ -26,7 +26,14 @@ function setModo(m){
 function canon(o){return JSON.stringify(o,function(k,v){if(v&&typeof v==='object'&&!Array.isArray(v)){return Object.keys(v).sort().reduce(function(a,x){a[x]=v[x];return a},{})}return v})}
 function local(){try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem('anotacoes_del',JSON.stringify(del))}catch(e){}}
 function setSync(s){var el=document.getElementById('sync');if(el)el.textContent=s}
-function push(){if(!dbDoc)return;setSync('Sincronizando…');clearTimeout(pushT);pushT=setTimeout(function(){dbDoc.set({data:data,del:del,u:Date.now()}).then(function(){setSync('Sincronizado')}).catch(function(e){setSync('Falha: '+((e&&e.message)||'erro desconhecido'))})},700)}
+var pending=false;
+function sendNow(){
+  clearTimeout(pushT);pending=false;if(!dbDoc)return;setSync('Sincronizando…');
+  dbDoc.set({data:data,del:del,u:Date.now()}).then(function(){if(!pending)setSync('Sincronizado')}).catch(function(e){setSync('Falha: '+((e&&e.message)||'erro desconhecido'))})
+}
+function push(){if(!dbDoc)return;pending=true;setSync('Sincronizando…');clearTimeout(pushT);pushT=setTimeout(sendNow,250)}
+function flush(){if(pending)sendNow()}
+window.addEventListener('pagehide',flush);
 function save(){local();push()}
 function merge(r){
   if(!r)return false;var before=canon([data,del]);
@@ -129,7 +136,7 @@ nav();render(true);themeUI();
 (function(){
   var cfg=window.NOTAS_CONFIG||{};
   if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY||!window.supabase){setSync('Salvo neste aparelho');return}
-  var sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY),uid=null,poll=null;
+  var sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY),uid=null,poll=null,rt=null;
   var ov=document.getElementById('login'),msg=document.getElementById('lmsg'),out=document.getElementById('out');
   function tr(m){m=String(m||'');
     if(/Invalid login/i.test(m))return 'E-mail ou senha incorretos.';
@@ -154,8 +161,17 @@ nav();render(true);themeUI();
   function busy(b,t){go.disabled=b;go.textContent=b?t:(mode==='up'?'Criar conta':'Entrar')}
   function showLogin(m){setMode('in');busy(false);ov.classList.add('open');say(m||'')}
   function hideLogin(){ov.classList.remove('open');pw.value='';nome_.value='';pw.type='password';busy(false)}
+  function redraw(){
+    var a=document.activeElement,keep=null,g=document.querySelector('.grid'),gs=g?g.scrollTop:0;
+    if(a&&a.closest&&(a.closest('.note')||a.id==='q')){
+      keep={sel:a.id==='q'?'#q':'[data-id="'+a.getAttribute('data-id')+'"][data-k="'+a.getAttribute('data-k')+'"]',s:a.selectionStart,e:a.selectionEnd,st:a.scrollTop}
+    }
+    nav();render(false);
+    g=document.querySelector('.grid');if(g)g.scrollTop=gs;
+    if(keep){var el=document.querySelector(keep.sel);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.e)}catch(x){}el.scrollTop=keep.st}}
+  }
   function applyRemote(r){
-    if(merge(r)){local();var a=document.activeElement;if(!(a&&a.closest&&a.closest('.note'))){nav();render(false)}}
+    if(merge(r)){local();redraw()}
     var same=r&&canon(r.data)===canon(data)&&canon(r.del||{})===canon(del);
     if(!same)push();else setSync('Sincronizado')
   }
@@ -166,13 +182,22 @@ nav();render(true);themeUI();
       applyRemote(res.data?res.data.conteudo:null)
     },function(){setSync('Sem conex\u00e3o. Salvo neste aparelho')})
   }
+  function unlisten(){if(rt){try{sb.removeChannel(rt)}catch(e){}rt=null}}
+  function listen(){
+    unlisten();
+    try{
+      rt=sb.channel('notas-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'notas',filter:'user_id=eq.'+uid},function(p){
+        var r=p&&p.new&&p.new.conteudo;if(r)applyRemote(r)
+      }).subscribe()
+    }catch(e){rt=null}
+  }
   function start(session){
     uid=session.user.id;userName=(session.user.user_metadata||{}).nome||'';drawHi();
     dbDoc={set:function(o){return sb.from('notas').upsert({user_id:uid,conteudo:o,updated_at:new Date().toISOString()}).then(function(r){if(r.error)throw r.error})}};
     hideLogin();out.classList.add('on');setSync('Sincronizando\u2026');pull();
-    clearInterval(poll);poll=setInterval(pull,20000)
+    clearInterval(poll);poll=setInterval(pull,30000);listen()
   }
-  function stop(){uid=null;userName='';drawHi();dbDoc=null;clearInterval(poll);out.classList.remove('on');setSync('Salvo neste aparelho')}
+  function stop(){unlisten();uid=null;userName='';drawHi();dbDoc=null;clearInterval(poll);out.classList.remove('on');setSync('Salvo neste aparelho')}
   window.NotasAuth={logged:function(){return !!uid},setNome:function(n){return sb.auth.updateUser({data:{nome:n}}).then(function(r){if(r.error)throw r.error})}};
   function creds(){return{email:document.getElementById('lemail').value.trim(),password:pw.value}}
   function entrar(){
@@ -204,7 +229,9 @@ nav();render(true);themeUI();
       stop();data=emptyData();del={};local();nav();render(false);showLogin('')
     })
   };
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)pull()});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)flush();else pull()});
+  window.addEventListener('focus',pull);
+  window.addEventListener('online',function(){pull();flush()});
   sb.auth.onAuthStateChange(function(ev,session){
     setTimeout(function(){
       if(session&&session.user){if(uid!==session.user.id)start(session)}

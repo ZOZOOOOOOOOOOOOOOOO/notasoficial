@@ -20,3 +20,8 @@ create policy "atualizar proprias notas" on public.notas
 
 grant usage on schema public to authenticated;
 grant select, insert, update on public.notas to authenticated;
+
+-- Sincronização em tempo real (as notas aparecem nos outros aparelhos na hora).
+do $$ begin
+  alter publication supabase_realtime add table public.notas;
+exception when duplicate_object then null; end $$;
