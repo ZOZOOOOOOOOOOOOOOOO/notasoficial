@@ -1,0 +1,15 @@
+# Notas
+
+Site estático. Publique a pasta inteira (com `index.html` na raiz) na Vercel, Netlify ou Cloudflare Pages.
+
+## Ativar a sincronização (Supabase)
+
+1. Crie um projeto em supabase.com.
+2. SQL Editor > New query: cole o conteúdo de `supabase.sql` e clique em Run.
+3. Project Settings > API: copie a **Project URL** e a chave **anon public**.
+4. Abra `js/config.js` e cole os dois valores entre as aspas.
+5. Authentication > URL Configuration: em **Site URL**, coloque o endereço do seu site publicado.
+6. (Opcional) Authentication > Providers > Email: desative "Confirm email" para entrar logo após criar a conta.
+7. Publique de novo. No site, toque em **Criar conta**, depois entre com o mesmo e-mail no celular e no PC.
+
+Nunca coloque a chave `service_role` neste projeto. Use apenas a `anon`.

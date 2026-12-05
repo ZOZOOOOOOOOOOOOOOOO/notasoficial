@@ -1,0 +1,135 @@
+var PAGES=[
+ {id:'estrategias',t:'Estratégias',s:'Planos e caminhos para chegar ao resultado.'},
+ {id:'melhorias',t:'Melhorias',s:'O que pode ficar melhor, passo a passo.'},
+ {id:'gerais',t:'Anotações Gerais',s:'Tudo que não pode ser esquecido.'}
+];
+var KEY='anotacoes_v1',data={estrategias:[],melhorias:[],gerais:[]},cur='estrategias',q='';
+try{var raw=localStorage.getItem(KEY);if(raw){data=JSON.parse(raw)}}catch(e){}
+try{var th=localStorage.getItem('anotacoes_tema');if(th)document.documentElement.setAttribute('data-theme',th)}catch(e){}
+var PG=['estrategias','melhorias','gerais'],del={},dbDoc=null,pushT=null;
+try{var dr=localStorage.getItem('anotacoes_del');if(dr)del=JSON.parse(dr)}catch(e){}
+function nu(n){if(typeof n.u!=='number')n.u=parseInt(String(n.id).slice(1))||0;return n}
+PG.forEach(function(k){data[k]=(data[k]||[]).map(nu)});
+function canon(o){return JSON.stringify(o,function(k,v){if(v&&typeof v==='object'&&!Array.isArray(v)){return Object.keys(v).sort().reduce(function(a,x){a[x]=v[x];return a},{})}return v})}
+function local(){try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem('anotacoes_del',JSON.stringify(del))}catch(e){}}
+function setSync(s){var el=document.getElementById('sync');if(el)el.textContent=s}
+function push(){if(!dbDoc)return;setSync('Sincronizando…');clearTimeout(pushT);pushT=setTimeout(function(){dbDoc.set({data:data,del:del,u:Date.now()}).then(function(){setSync('Sincronizado')}).catch(function(){setSync('Falha ao sincronizar')})},700)}
+function save(){local();push()}
+function merge(r){
+  if(!r)return false;var before=canon([data,del]);
+  var rd=r.del||{};Object.keys(rd).forEach(function(id){if(!del[id]||del[id]<rd[id])del[id]=rd[id]});
+  PG.forEach(function(k){
+    var m={};(data[k]||[]).forEach(function(n){m[n.id]=n});
+    ((r.data||{})[k]||[]).forEach(function(n){nu(n);if(!m[n.id]||m[n.id].u<n.u)m[n.id]=n});
+    var out=Object.keys(m).map(function(id){return m[id]}).filter(function(n){return !(del[n.id]&&del[n.id]>=n.u)});
+    out.sort(function(a,b){return String(b.id).localeCompare(String(a.id))});
+    data[k]=out});
+  return before!==canon([data,del])}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function isDark(){var a=document.documentElement.getAttribute('data-theme');return a?a==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function themeUI(){var d=isDark();document.getElementById('td').className=d?'on':'';document.getElementById('tl').className=d?'':'on'}
+function setTheme(n){document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('anotacoes_tema',n)}catch(e){}themeUI()}
+function nav(){
+  var h='';PAGES.forEach(function(p){
+    h+='<button data-p="'+p.id+'" class="'+(p.id===cur?'on':'')+'">'+p.t+'</button>';
+  });
+  document.getElementById('nav').innerHTML=h;
+  document.querySelectorAll('#nav button').forEach(function(b){b.onclick=function(){if(b.getAttribute('data-p')!==cur)go(b.getAttribute('data-p'))}});
+}
+function go(id){cur=id;q='';nav();render(true)}
+function render(anim){
+  var p=PAGES.filter(function(x){return x.id===cur})[0],list=data[cur]||[];
+  var f=list.filter(function(n){return (n.t+' '+n.b).toLowerCase().indexOf(q.toLowerCase())>-1});
+  var h='<div class="page'+(anim?' in':'')+'"><div class="head"><div><h1>'+p.t+'</h1><div class="sub">'+p.s+'</div></div>'+
+   '<div class="tools"><input class="search" id="q" placeholder="Buscar" value="'+esc(q)+'"><button class="add" id="add">Nova nota</button></div></div><div class="grid">';
+  if(!f.length)h+='<div class="empty">'+(list.length?'Nada encontrado.':'Nenhuma nota ainda.')+'</div>';
+  f.forEach(function(n){
+    h+='<div class="note"><input data-id="'+n.id+'" data-k="t" placeholder="Título" value="'+esc(n.t)+'"><textarea data-id="'+n.id+'" data-k="b" placeholder="Escreva aqui">'+esc(n.b)+'</textarea>'+
+    '<div class="row"><span>'+n.d+'</span><button class="del" data-del="'+n.id+'">Excluir</button></div></div>';
+  });
+  document.getElementById('main').innerHTML=h+'</div></div>';
+  document.getElementById('add').onclick=function(){
+    data[cur].unshift({id:'n'+Date.now(),u:Date.now(),t:'',b:'',d:new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})});
+    save();nav();render(false);var i=document.querySelector('.note input');if(i)i.focus()};
+  document.getElementById('q').oninput=function(e){q=e.target.value;var pos=q.length;render(false);var s=document.getElementById('q');s.focus();s.setSelectionRange(pos,pos)};
+  document.querySelectorAll('[data-k]').forEach(function(el){el.oninput=function(){
+    var n=data[cur].filter(function(x){return x.id===el.getAttribute('data-id')})[0];n[el.getAttribute('data-k')]=el.value;n.u=Date.now();save()}});
+  document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){
+    var id=b.getAttribute('data-del');data[cur]=data[cur].filter(function(x){return x.id!==id});del[id]=Date.now();save();nav();render(false)}});
+}
+document.getElementById('tl').onclick=function(){setTheme('light')};
+document.getElementById('td').onclick=function(){setTheme('dark')};
+var FR=['Cada ligação feita hoje é um passo a mais do que ontem.','Constância vence talento quando o talento não aparece todo dia.','Quem acompanha o cliente até o fim é quem fecha o negócio.','Faça o simples bem feito, todos os dias.','Um não de hoje pode virar o sim de amanhã.','Você não precisa estar motivado para começar. Começar traz a motivação.','Foco no próximo contato. O resto se resolve depois.','Pequenos avanços diários constroem grandes resultados.','Disciplina é fazer o que precisa ser feito, mesmo sem vontade.','Seja a pessoa que responde, retorna e resolve.','O resultado é consequência do processo. Cuide do processo.','Cada cliente que entra na loja começou com uma boa conversa.','Persistência educada abre portas que pressa fecha.','Hoje é um bom dia para melhorar 1% em alguma coisa.','Ouça mais do que fala. O cliente mostra o caminho.','Energia boa no primeiro contato muda toda a conversa.','Não compare seu começo com o meio de ninguém.','Organização hoje é tempo ganho amanhã.','Faça a próxima coisa certa e depois a seguinte.','Ambição sem ação é só desejo. Dê o primeiro passo agora.','Prepare-se bem: sorte favorece quem chega pronto.','Aprender com o erro é melhor do que evitar tentar.','Seu ritmo constante vale mais que um grande esforço isolado.','Trate cada pessoa como a oportunidade mais importante do dia.','O que você repete todo dia vira quem você é.','Clareza de meta torna qualquer dia mais leve.','Termine o que começou. Isso já te coloca à frente.','Confiança se constrói em pequenas promessas cumpridas.','Respire, priorize e execute. Um item por vez.','Você já superou dias difíceis. Hoje não será diferente.'];
+function dayN(){var d=new Date();return Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2024,0,1))/864e5)}
+var fi=dayN()%FR.length;
+function todayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function seen(){try{return localStorage.getItem('notas_lembrete')===todayKey()}catch(e){return false}}
+function drawPop(){document.getElementById('pop').innerHTML='<div class="pl">Lembrete do dia</div><div class="pd">'+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+'</div><p class="pq">'+FR[fi]+'</p><button class="pn" id="pn">Outra frase</button>';document.getElementById('pn').onclick=function(){fi=(fi+1)%FR.length;drawPop()}}
+document.getElementById('dot').style.display=seen()?'none':'block';
+document.getElementById('bell').onclick=function(){var p=document.getElementById('pop');if(p.classList.contains('open')){p.classList.remove('open');return}drawPop();p.classList.add('open');document.getElementById('dot').style.display='none';try{localStorage.setItem('notas_lembrete',todayKey())}catch(e){}};
+document.addEventListener('click',function(e){if(!e.target.closest('#pop,#bell'))document.getElementById('pop').classList.remove('open')});
+nav();render(true);themeUI();
+(function(){
+  var cfg=window.NOTAS_CONFIG||{};
+  if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY||!window.supabase){setSync('Salvo neste aparelho');return}
+  var sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY),uid=null,poll=null;
+  var ov=document.getElementById('login'),msg=document.getElementById('lmsg'),out=document.getElementById('out');
+  function tr(m){m=String(m||'');
+    if(/Invalid login/i.test(m))return 'E-mail ou senha incorretos.';
+    if(/at least/i.test(m))return 'A senha precisa ter ao menos 6 caracteres.';
+    if(/already/i.test(m))return 'Este e-mail j\u00e1 tem conta. Use Entrar.';
+    if(/not confirmed/i.test(m))return 'Confirme seu e-mail antes de entrar.';
+    if(/valid email|invalid/i.test(m))return 'Digite um e-mail v\u00e1lido.';
+    return m||'Algo deu errado. Tente de novo.'}
+  function showLogin(m){ov.classList.add('open');msg.textContent=m||''}
+  function hideLogin(){ov.classList.remove('open')}
+  function applyRemote(r){
+    if(merge(r)){local();var a=document.activeElement;if(!(a&&a.closest&&a.closest('.note'))){nav();render(false)}}
+    var same=r&&canon(r.data)===canon(data)&&canon(r.del||{})===canon(del);
+    if(!same)push();else setSync('Sincronizado')
+  }
+  function pull(){
+    if(!uid)return;
+    sb.from('notas').select('conteudo').eq('user_id',uid).maybeSingle().then(function(res){
+      if(res.error){setSync('Sem conex\u00e3o. Salvo neste aparelho');return}
+      applyRemote(res.data?res.data.conteudo:null)
+    },function(){setSync('Sem conex\u00e3o. Salvo neste aparelho')})
+  }
+  function start(session){
+    uid=session.user.id;
+    dbDoc={set:function(o){return sb.from('notas').upsert({user_id:uid,conteudo:o,updated_at:new Date().toISOString()}).then(function(r){if(r.error)throw r.error})}};
+    hideLogin();out.classList.add('on');setSync('Sincronizando\u2026');pull();
+    clearInterval(poll);poll=setInterval(pull,20000)
+  }
+  function stop(){uid=null;dbDoc=null;clearInterval(poll);out.classList.remove('on');setSync('Salvo neste aparelho')}
+  function creds(){return{email:document.getElementById('lemail').value.trim(),password:document.getElementById('lpass').value}}
+  function entrar(){
+    var c=creds();if(!c.email||!c.password){msg.textContent='Preencha e-mail e senha.';return}
+    msg.textContent='Entrando\u2026';
+    sb.auth.signInWithPassword(c).then(function(r){if(r.error)msg.textContent=tr(r.error.message)})
+  }
+  document.getElementById('lin').onclick=entrar;
+  document.getElementById('lpass').onkeydown=function(e){if(e.key==='Enter')entrar()};
+  document.getElementById('lup').onclick=function(){
+    var c=creds();if(!c.email||!c.password){msg.textContent='Preencha e-mail e senha.';return}
+    msg.textContent='Criando conta\u2026';
+    sb.auth.signUp(c).then(function(r){
+      if(r.error){msg.textContent=tr(r.error.message);return}
+      if(!r.data||!r.data.session)msg.textContent='Conta criada. Confirme pelo e-mail enviado e depois toque em Entrar.'
+    })
+  };
+  document.getElementById('lskip').onclick=hideLogin;
+  out.onclick=function(){
+    sb.auth.signOut().then(function(){
+      stop();data={estrategias:[],melhorias:[],gerais:[]};del={};local();nav();render(false);showLogin('')
+    })
+  };
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)pull()});
+  sb.auth.onAuthStateChange(function(ev,session){
+    setTimeout(function(){
+      if(session&&session.user){if(uid!==session.user.id)start(session)}
+      else if(ev==='INITIAL_SESSION'){showLogin('')}
+      else if(ev==='SIGNED_OUT'){stop()}
+    },0)
+  })
+})();
