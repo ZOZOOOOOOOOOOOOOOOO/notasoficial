@@ -118,6 +118,17 @@ h1{font-size:30px;letter-spacing:-.03em;font-weight:650}
 .hi.ed:hover .ha{opacity:1;color:var(--hl)}
 .hi-in{all:unset;box-sizing:border-box;width:150px;font-size:13px;line-height:18px;color:var(--ink);border-bottom:1px solid #ff9f0a;caret-color:#ff9f0a}
 .hi-in::placeholder{color:var(--ink2)}
+.modes{display:flex;gap:20px;padding:0 14px 16px}
+.modes button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--ink2);transition:color .25s}
+.modes button:hover{color:var(--ink)}
+.modes button.on{color:var(--ink)}
+.modes button::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--g);transform:scale(0);transition:transform .3s cubic-bezier(.22,.9,.25,1)}
+.modes button.on::before{transform:scale(1)}
+.modes button:focus-visible{outline:2px solid #ff9f0a;outline-offset:4px;border-radius:6px}
+.hiw{display:flex;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.hiw .hi{margin-bottom:0}
+.hm{font-size:13px;line-height:18px;color:var(--ink2);opacity:.7}
+.hm::before{content:"\00b7";margin:0 8px}
 .hide,.menuBtn,.scrim{display:none}
 .bt{display:flex;align-items:center;gap:4px}
 .hide{cursor:pointer;border:0;background:none;font:inherit;font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--ink2);padding:6px 10px;border-radius:9px}
