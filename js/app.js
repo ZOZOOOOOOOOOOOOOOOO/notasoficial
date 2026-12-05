@@ -37,10 +37,41 @@ function nav(){
   document.querySelectorAll('#nav button').forEach(function(b){b.onclick=function(){if(b.getAttribute('data-p')!==cur)go(b.getAttribute('data-p'));else if(isMobile())setMenu(false)}});
 }
 function go(id){cur=id;q='';nav();render(true);if(isMobile())setMenu(false)}
+var userName='';
+function limpaNome(n){return String(n||'').replace(/\s+/g,' ').trim().slice(0,40)}
+function primeiroNome(n){n=limpaNome(n).split(' ')[0]||'';return n?n.charAt(0).toUpperCase()+n.slice(1):''}
+function periodo(){var h=new Date().getHours();return h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite'}
+function podeEditarNome(){return !!(window.NotasAuth&&window.NotasAuth.logged())}
+function drawHi(){
+  var el=document.getElementById('hi');if(!el||el.querySelector('input'))return;
+  var n=primeiroNome(userName),ed=podeEditarNome();
+  el.className='hi'+(ed?' ed':'');el.textContent=periodo();
+  if(n){el.appendChild(document.createTextNode(', '));var s=document.createElement('span');s.className='hn';s.textContent=n;el.appendChild(s)}
+  else if(ed){var a=document.createElement('span');a.className='ha';a.textContent='adicionar nome';el.appendChild(a)}
+  el.title=ed?'Editar nome':'';
+  el.onclick=ed?editHi:null
+}
+function editHi(){
+  var el=document.getElementById('hi');if(!el||el.querySelector('input'))return;
+  var i=document.createElement('input');i.className='hi-in';i.maxLength=40;i.placeholder='Seu nome';i.value=limpaNome(userName);
+  el.onclick=null;el.textContent=periodo()+', ';el.appendChild(i);i.focus();i.select();
+  var done=false;
+  function fim(salvar){
+    if(done)return;done=true;
+    var v=limpaNome(i.value);i.onblur=null;i.onkeydown=null;if(i.parentNode)i.parentNode.removeChild(i);
+    if(salvar&&v!==limpaNome(userName)){
+      userName=v;drawHi();
+      window.NotasAuth.setNome(v).catch(function(){})
+    }else drawHi()
+  }
+  i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();fim(true)}else if(e.key==='Escape'){e.preventDefault();fim(false)}};
+  i.onblur=function(){fim(true)}
+}
+setInterval(drawHi,60000);
 function render(anim){
   var p=PAGES.filter(function(x){return x.id===cur})[0],list=data[cur]||[];
   var f=list.filter(function(n){return (n.t+' '+n.b).toLowerCase().indexOf(q.toLowerCase())>-1});
-  var h='<div class="page'+(anim?' in':'')+'"><div class="head"><div><h1>'+p.t+'</h1><div class="sub">'+p.s+'</div></div>'+
+  var h='<div class="page'+(anim?' in':'')+'"><div class="head"><div><div class="hi" id="hi"></div><h1>'+p.t+'</h1><div class="sub">'+p.s+'</div></div>'+
    '<div class="tools"><input class="search" id="q" placeholder="Buscar" value="'+esc(q)+'"><button class="add" id="add">Nova nota</button></div></div><div class="grid">';
   if(!f.length)h+='<div class="empty">'+(list.length?'Nada encontrado.':'Nenhuma nota ainda.')+'</div>';
   f.forEach(function(n){
@@ -48,6 +79,7 @@ function render(anim){
     '<div class="row"><span>'+n.d+'</span><button class="del" data-del="'+n.id+'">Excluir</button></div></div>';
   });
   document.getElementById('main').innerHTML=h+'</div></div>';
+  drawHi();
   document.getElementById('add').onclick=function(){
     data[cur].unshift({id:'n'+Date.now(),u:Date.now(),t:'',b:'',d:new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})});
     save();nav();render(false);var i=document.querySelector('.note input');if(i)i.focus()};
@@ -88,7 +120,7 @@ nav();render(true);themeUI();
     if(/valid email|invalid/i.test(m))return 'Digite um e-mail v\u00e1lido.';
     return m||'Algo deu errado. Tente de novo.'}
   function say(t,k){msg.textContent=t||'';msg.className='lmsg'+(k?' '+k:'')}
-  var mode='in',go=document.getElementById('lin'),tin=document.getElementById('ltin'),tup=document.getElementById('ltup'),pw=document.getElementById('lpass'),eye=document.getElementById('leye');
+  var mode='in',go=document.getElementById('lin'),tin=document.getElementById('ltin'),tup=document.getElementById('ltup'),pw=document.getElementById('lpass'),nome_=document.getElementById('lnome'),nomef=document.getElementById('lnamef'),eye=document.getElementById('leye');
   function setMode(m){
     mode=m;var up=m==='up';
     tin.classList.toggle('on',!up);tup.classList.toggle('on',up);
@@ -96,12 +128,13 @@ nav();render(true);themeUI();
     document.getElementById('lt').textContent=up?'Criar sua conta':'Bem-vindo de volta';
     document.getElementById('ls').textContent=up?'Leva poucos segundos. Suas notas passam a ficar em todos os seus aparelhos.':'Entre para manter suas notas sincronizadas entre celular e computador.';
     go.textContent=up?'Criar conta':'Entrar';
+    nomef.classList.toggle('hid',!up);
     pw.setAttribute('autocomplete',up?'new-password':'current-password');
     say('')
   }
   function busy(b,t){go.disabled=b;go.textContent=b?t:(mode==='up'?'Criar conta':'Entrar')}
   function showLogin(m){setMode('in');busy(false);ov.classList.add('open');say(m||'')}
-  function hideLogin(){ov.classList.remove('open');pw.value='';pw.type='password';busy(false)}
+  function hideLogin(){ov.classList.remove('open');pw.value='';nome_.value='';pw.type='password';busy(false)}
   function applyRemote(r){
     if(merge(r)){local();var a=document.activeElement;if(!(a&&a.closest&&a.closest('.note'))){nav();render(false)}}
     var same=r&&canon(r.data)===canon(data)&&canon(r.del||{})===canon(del);
@@ -115,12 +148,13 @@ nav();render(true);themeUI();
     },function(){setSync('Sem conex\u00e3o. Salvo neste aparelho')})
   }
   function start(session){
-    uid=session.user.id;
+    uid=session.user.id;userName=(session.user.user_metadata||{}).nome||'';drawHi();
     dbDoc={set:function(o){return sb.from('notas').upsert({user_id:uid,conteudo:o,updated_at:new Date().toISOString()}).then(function(r){if(r.error)throw r.error})}};
     hideLogin();out.classList.add('on');setSync('Sincronizando\u2026');pull();
     clearInterval(poll);poll=setInterval(pull,20000)
   }
-  function stop(){uid=null;dbDoc=null;clearInterval(poll);out.classList.remove('on');setSync('Salvo neste aparelho')}
+  function stop(){uid=null;userName='';drawHi();dbDoc=null;clearInterval(poll);out.classList.remove('on');setSync('Salvo neste aparelho')}
+  window.NotasAuth={logged:function(){return !!uid},setNome:function(n){return sb.auth.updateUser({data:{nome:n}}).then(function(r){if(r.error)throw r.error})}};
   function creds(){return{email:document.getElementById('lemail').value.trim(),password:pw.value}}
   function entrar(){
     var c=creds();if(!c.email||!c.password){say('Preencha e-mail e senha.');return}
@@ -128,9 +162,11 @@ nav();render(true);themeUI();
     sb.auth.signInWithPassword(c).then(function(r){if(r.error){busy(false);say(tr(r.error.message))}},function(){busy(false);say('Sem conex\u00e3o. Tente de novo.')})
   }
   function criar(){
-    var c=creds();if(!c.email||!c.password){say('Preencha e-mail e senha.');return}
+    var nome=limpaNome(nome_.value),c=creds();
+    if(!nome){say('Digite seu nome.');nome_.focus();return}
+    if(!c.email||!c.password){say('Preencha e-mail e senha.');return}
     say('');busy(true,'Criando conta\u2026');
-    sb.auth.signUp(c).then(function(r){
+    sb.auth.signUp({email:c.email,password:c.password,options:{data:{nome:nome}}}).then(function(r){
       busy(false);
       if(r.error){say(tr(r.error.message));return}
       if(!r.data||!r.data.session){setMode('in');say('Conta criada! Confirme pelo e-mail enviado e depois toque em Entrar.','ok')}
@@ -139,6 +175,7 @@ nav();render(true);themeUI();
   go.onclick=function(){mode==='up'?criar():entrar()};
   tin.onclick=function(){setMode('in')};
   tup.onclick=function(){setMode('up')};
+  nome_.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();document.getElementById('lemail').focus()}};
   document.getElementById('lemail').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();pw.focus()}};
   pw.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();go.click()}};
   eye.onclick=function(){var s=pw.type==='password';pw.type=s?'text':'password';eye.setAttribute('aria-label',s?'Ocultar senha':'Mostrar senha');eye.style.color=s?'var(--ink)':''};
