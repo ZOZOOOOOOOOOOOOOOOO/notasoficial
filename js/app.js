@@ -87,8 +87,21 @@ nav();render(true);themeUI();
     if(/not confirmed/i.test(m))return 'Confirme seu e-mail antes de entrar.';
     if(/valid email|invalid/i.test(m))return 'Digite um e-mail v\u00e1lido.';
     return m||'Algo deu errado. Tente de novo.'}
-  function showLogin(m){ov.classList.add('open');msg.textContent=m||''}
-  function hideLogin(){ov.classList.remove('open')}
+  function say(t,k){msg.textContent=t||'';msg.className='lmsg'+(k?' '+k:'')}
+  var mode='in',go=document.getElementById('lin'),tin=document.getElementById('ltin'),tup=document.getElementById('ltup'),pw=document.getElementById('lpass'),eye=document.getElementById('leye');
+  function setMode(m){
+    mode=m;var up=m==='up';
+    tin.classList.toggle('on',!up);tup.classList.toggle('on',up);
+    tin.setAttribute('aria-selected',String(!up));tup.setAttribute('aria-selected',String(up));
+    document.getElementById('lt').textContent=up?'Criar sua conta':'Bem-vindo de volta';
+    document.getElementById('ls').textContent=up?'Leva poucos segundos. Suas notas passam a ficar em todos os seus aparelhos.':'Entre para manter suas notas sincronizadas entre celular e computador.';
+    go.textContent=up?'Criar conta':'Entrar';
+    pw.setAttribute('autocomplete',up?'new-password':'current-password');
+    say('')
+  }
+  function busy(b,t){go.disabled=b;go.textContent=b?t:(mode==='up'?'Criar conta':'Entrar')}
+  function showLogin(m){setMode('in');busy(false);ov.classList.add('open');say(m||'')}
+  function hideLogin(){ov.classList.remove('open');pw.value='';pw.type='password';busy(false)}
   function applyRemote(r){
     if(merge(r)){local();var a=document.activeElement;if(!(a&&a.closest&&a.closest('.note'))){nav();render(false)}}
     var same=r&&canon(r.data)===canon(data)&&canon(r.del||{})===canon(del);
@@ -108,22 +121,27 @@ nav();render(true);themeUI();
     clearInterval(poll);poll=setInterval(pull,20000)
   }
   function stop(){uid=null;dbDoc=null;clearInterval(poll);out.classList.remove('on');setSync('Salvo neste aparelho')}
-  function creds(){return{email:document.getElementById('lemail').value.trim(),password:document.getElementById('lpass').value}}
+  function creds(){return{email:document.getElementById('lemail').value.trim(),password:pw.value}}
   function entrar(){
-    var c=creds();if(!c.email||!c.password){msg.textContent='Preencha e-mail e senha.';return}
-    msg.textContent='Entrando\u2026';
-    sb.auth.signInWithPassword(c).then(function(r){if(r.error)msg.textContent=tr(r.error.message)})
+    var c=creds();if(!c.email||!c.password){say('Preencha e-mail e senha.');return}
+    say('');busy(true,'Entrando\u2026');
+    sb.auth.signInWithPassword(c).then(function(r){if(r.error){busy(false);say(tr(r.error.message))}},function(){busy(false);say('Sem conex\u00e3o. Tente de novo.')})
   }
-  document.getElementById('lin').onclick=entrar;
-  document.getElementById('lpass').onkeydown=function(e){if(e.key==='Enter')entrar()};
-  document.getElementById('lup').onclick=function(){
-    var c=creds();if(!c.email||!c.password){msg.textContent='Preencha e-mail e senha.';return}
-    msg.textContent='Criando conta\u2026';
+  function criar(){
+    var c=creds();if(!c.email||!c.password){say('Preencha e-mail e senha.');return}
+    say('');busy(true,'Criando conta\u2026');
     sb.auth.signUp(c).then(function(r){
-      if(r.error){msg.textContent=tr(r.error.message);return}
-      if(!r.data||!r.data.session)msg.textContent='Conta criada. Confirme pelo e-mail enviado e depois toque em Entrar.'
-    })
-  };
+      busy(false);
+      if(r.error){say(tr(r.error.message));return}
+      if(!r.data||!r.data.session){setMode('in');say('Conta criada! Confirme pelo e-mail enviado e depois toque em Entrar.','ok')}
+    },function(){busy(false);say('Sem conex\u00e3o. Tente de novo.')})
+  }
+  go.onclick=function(){mode==='up'?criar():entrar()};
+  tin.onclick=function(){setMode('in')};
+  tup.onclick=function(){setMode('up')};
+  document.getElementById('lemail').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();pw.focus()}};
+  pw.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();go.click()}};
+  eye.onclick=function(){var s=pw.type==='password';pw.type=s?'text':'password';eye.setAttribute('aria-label',s?'Ocultar senha':'Mostrar senha');eye.style.color=s?'var(--ink)':''};
   document.getElementById('lskip').onclick=hideLogin;
   out.onclick=function(){
     sb.auth.signOut().then(function(){
