@@ -140,19 +140,13 @@ h1{font-size:30px;letter-spacing:-.03em;font-weight:650}
 .pinb.on{color:var(--hl)}
 .pinb.on svg{fill:currentColor}
 @media (hover:none){.pinb{opacity:.55}.pinb.on{opacity:1}}
-.pinb:focus-visible,.fmt button:focus-visible,.fo:focus-visible{outline:2px solid #ff9f0a;outline-offset:1px}
+.pinb:focus-visible,.fmt button:focus-visible{outline:2px solid #ff9f0a;outline-offset:1px}
 .fmt{display:flex;gap:2px;opacity:.55;transition:opacity .2s}
 .note:hover .fmt,.note:focus-within .fmt{opacity:1}
 @media (hover:none){.fmt{opacity:1}}
 .fmt button{all:unset;cursor:pointer;min-width:26px;height:24px;box-sizing:border-box;padding:0 4px;display:grid;place-items:center;border-radius:8px;font-size:12px;color:var(--ink2);transition:background .2s,color .2s}
 .fmt button:hover{background:var(--sel);color:var(--ink)}
-.fmt .bold{font-weight:800;font-size:13px}
-.fmt .bold.on{background:var(--sel);color:var(--ink)}
-.fmenu{position:absolute;right:14px;bottom:50px;z-index:5;min-width:150px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 36px rgba(0,0,0,.28);animation:lpop .18s ease both}
-.fo{all:unset;cursor:pointer;box-sizing:border-box;padding:8px 10px;border-radius:9px;font-size:14px;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
-.fo:hover{background:var(--sel)}
-.fo.on::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--g)}
-.note .row,.fmenu{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",sans-serif}
+.note .row{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",sans-serif}
 .f-serif{font-family:ui-serif,"New York",Georgia,"Times New Roman",serif}
 .f-mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 .f-hand{font-family:"Bradley Hand","Segoe Print","Noteworthy","Comic Sans MS",cursive}
@@ -187,6 +181,40 @@ h1{font-size:30px;letter-spacing:-.03em;font-weight:650}
 .note.flash{animation:nflash 1.8s ease}
 @keyframes nflash{0%{box-shadow:0 0 0 0 rgba(255,159,10,0)}18%{box-shadow:0 0 0 3px rgba(255,159,10,.6),0 0 30px rgba(255,159,10,.28)}100%{box-shadow:0 0 0 0 rgba(255,159,10,0)}}
 @media (max-width:760px){.sbox,.sbox:focus-within{width:auto;flex:1}.sres{left:0;right:0;width:auto;max-width:none}.sr-m{grid-column:1/-1;grid-row:3;margin-top:2px;font-size:10.5px}}
+/* blocos de texto no editor (estilo Notas da Apple) */
+.nb h1{margin:2px 0 6px;font-size:22px;line-height:1.22;font-weight:700;letter-spacing:-.018em}
+.nb h2{margin:2px 0 5px;font-size:18px;line-height:1.28;font-weight:700;letter-spacing:-.012em}
+.nb h3{margin:2px 0 4px;font-size:15.5px;line-height:1.35;font-weight:600}
+.nb pre{margin:2px 0;font:13px/1.55 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.nb blockquote{margin:5px 0;padding:1px 0 1px 12px;border-left:3px solid rgba(255,159,10,.65)}
+.nb ul,.nb ol{margin:3px 0;padding-left:22px}
+.nb ul.dash{list-style:none;padding-left:18px}
+.nb ul.dash>li{position:relative}
+.nb ul.dash>li::before{content:"\2013";position:absolute;left:-15px}
+.nb li{padding-left:2px}
+.nb u{text-underline-offset:2px}
+/* caixa de formatação */
+.fpop{position:fixed;z-index:40;width:256px;max-height:calc(100vh - 16px);overflow:auto;padding:10px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 22px 56px rgba(0,0,0,.34),0 2px 6px rgba(0,0,0,.12);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",sans-serif;color:var(--ink);animation:lpop .18s cubic-bezier(.22,.9,.25,1) both}
+.fp-seg{display:flex;padding:3px;gap:2px;border-radius:12px;background:var(--sel)}
+.fp-seg button{all:unset;cursor:pointer;flex:1;height:32px;display:grid;place-items:center;border-radius:9px;font-size:15px;color:var(--ink);transition:background .15s,box-shadow .15s}
+.fp-seg button:hover{background:rgba(127,127,127,.14)}
+.fp-seg button.on{background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.fp-sty{margin:8px 0;padding:4px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fs{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;padding:7px 8px;border-radius:9px;color:var(--ink)}
+.fs:hover{background:var(--sel)}
+.fs.on::after{content:"";flex:none;width:5px;height:10px;margin:0 4px 3px 0;border:solid var(--hl);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.s-h1{font-size:22px;font-weight:700;letter-spacing:-.018em}
+.s-h2{font-size:18px;font-weight:700;letter-spacing:-.012em}
+.s-h3{font-size:15.5px;font-weight:600}
+.s-div{font-size:14px}
+.s-pre{font:13px ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.fp-fnt{margin-top:9px}
+.fp-fnt>span{display:block;padding:0 2px 6px;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--ink2)}
+.fp-fnt>div{display:flex;flex-wrap:wrap;gap:5px}
+.fp-fnt button{all:unset;cursor:pointer;padding:5px 10px;border-radius:999px;font-size:12.5px;color:var(--ink2);background:var(--sel);transition:background .15s,color .15s}
+.fp-fnt button:hover{color:var(--ink)}
+.fp-fnt button.on{color:var(--ink);box-shadow:0 0 0 1.5px #ff9f0a inset}
+.fp-seg button:focus-visible,.fs:focus-visible,.fp-fnt button:focus-visible{outline:2px solid #ff9f0a;outline-offset:1px}
 .hide,.menuBtn,.scrim{display:none}
 .bt{display:flex;align-items:center;gap:4px}
 .hide{cursor:pointer;border:0;background:none;font:inherit;font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--ink2);padding:6px 10px;border-radius:9px}
