@@ -27,10 +27,11 @@ function setModo(m){
 function canon(o){return JSON.stringify(o,function(k,v){if(v&&typeof v==='object'&&!Array.isArray(v)){return Object.keys(v).sort().reduce(function(a,x){a[x]=v[x];return a},{})}return v})}
 function local(){try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem('anotacoes_del',JSON.stringify(del))}catch(e){}}
 function setSync(s){var el=document.getElementById('sync');if(el)el.textContent=s;ilha('sync',s)}
-var pending=false;
+var pending=false,lastU=0;
 function sendNow(){
   clearTimeout(pushT);pending=false;if(!dbDoc)return;setSync('Sincronizando…');
-  dbDoc.set({data:data,del:del,u:Date.now()}).then(function(){if(!pending)setSync('Sincronizado')}).catch(function(e){setSync('Falha: '+((e&&e.message)||'erro desconhecido'))})
+  lastU=Date.now();
+  dbDoc.set({data:data,del:del,u:lastU}).then(function(){if(!pending)setSync('Sincronizado')}).catch(function(e){setSync('Falha: '+((e&&e.message)||'erro desconhecido'))})
 }
 function push(){if(!dbDoc)return;pending=true;setSync('Sincronizando…');clearTimeout(pushT);pushT=setTimeout(sendNow,700)}
 function flush(){if(pending)sendNow()}
@@ -136,7 +137,14 @@ function trimEnd(s){return s.replace(/(<div><br><\/div>|<br>)+$/,'')}
 function cleanEl(el){return trimEnd(cleanHtml(el))}
 function cleanStr(s){return trimEnd(cleanHtml(new DOMParser().parseFromString(String(s||''),'text/html').body))}
 function bodyHtml(n){return n.h?cleanStr(n.b):esc(n.b||'').replace(/\n/g,'<br>')}
-function plain(n){return n.h?new DOMParser().parseFromString(String(n.b||'').replace(/<br>|<\/(div|h[1-3]|li|pre|blockquote)>/gi,' '),'text/html').body.textContent:String(n.b||'')}
+var plainC={},plainN=0;
+function plain(n){
+  var k=n.id+'|'+(n.u||0)+'|'+String(n.b||'').length,v=plainC[k];
+  if(v!==undefined)return v;
+  if(plainN>600){plainC={};plainN=0}
+  v=plain0(n);plainC[k]=v;plainN++;return v
+}
+function plain0(n){return n.h?new DOMParser().parseFromString(String(n.b||'').replace(/<br>|<\/(div|h[1-3]|li|pre|blockquote)>/gi,' '),'text/html').body.textContent:String(n.b||'')}
 function getCaret(el){
   var s=window.getSelection();if(!s.rangeCount||!el.contains(s.anchorNode))return null;
   var r=s.getRangeAt(0).cloneRange(),a=r.cloneRange();a.selectNodeContents(el);a.setEnd(r.startContainer,r.startOffset);
@@ -244,7 +252,9 @@ var SIC='<svg class="sic" width="16" height="16" viewBox="0 0 24 24" fill="none"
 var XIC='<svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m2 2 6 6M8 2 2 8"/></svg>';
 var PINS='<svg class="spin" width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4h6l-.8 5.2L17 12v2H7v-2l2.8-2.8L9 4z"/><path d="M12 14v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 var MARKS=/[\u0300-\u036f]/g,resSel=-1,resList=[];
-function norm(s){s=String(s||'');var o='';for(var i=0;i<s.length;i++){var c=s.charAt(i),d=c.normalize('NFD').replace(MARKS,'');o+=(d.length===1?d:c).toLowerCase().slice(0,1)||c}return o}
+var NA=/[^\x00-\x7f]/g;
+function normCh(c){var d=c.normalize('NFD').replace(MARKS,'');return (d.length===1?d:c).toLowerCase().slice(0,1)||c}
+function norm(s){return String(s||'').replace(NA,normCh).toLowerCase()}
 function terms(qs){return norm(qs).split(/\s+/).filter(Boolean)}
 function allNotes(){
   var out=[];
@@ -323,7 +333,7 @@ function goNote(m,pg,id){
 }
 function setupSearch(){
   var inp=document.getElementById('q'),clr=document.getElementById('sclr');if(!inp)return;
-  inp.oninput=function(){q=inp.value;drawRes()};
+  var sT=0;inp.oninput=function(){q=inp.value;if(clr)clr.hidden=!q;clearTimeout(sT);sT=setTimeout(drawRes,90)};
   inp.onfocus=function(){drawRes()};
   inp.onkeydown=function(e){
     if(e.key==='ArrowDown'){e.preventDefault();if(!resList.length)drawRes();else selRes(resSel+1,true)}
@@ -460,8 +470,10 @@ window.NotasInfo=function(){
     var same=r&&canon(r.data)===canon(data)&&canon(r.del||{})===canon(del);
     if(!same)push();else setSync('Sincronizado')
   }
-  function pull(){
+  var lastPull=0;
+  function pull(force){
     if(!uid)return;
+    var now=Date.now();if(force!==true&&now-lastPull<2000)return;lastPull=now;
     sb.from('notas').select('conteudo').eq('user_id',uid).maybeSingle().then(function(res){
       if(res.error){setSync('Falha ao ler: '+(res.error.message||'erro'));return}
       applyRemote(res.data?res.data.conteudo:null)
@@ -472,15 +484,15 @@ window.NotasInfo=function(){
     unlisten();
     try{
       rt=sb.channel('notas-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'notas',filter:'user_id=eq.'+uid},function(p){
-        var r=p&&p.new&&p.new.conteudo;if(r)applyRemote(r)
+        var r=p&&p.new&&p.new.conteudo;if(r&&r.u&&r.u===lastU)return;if(r)applyRemote(r)
       }).subscribe()
     }catch(e){rt=null}
   }
   function start(session){
     uid=session.user.id;userName=(session.user.user_metadata||{}).nome||'';drawHi();ilha('greet');
     dbDoc={set:function(o){return sb.from('notas').upsert({user_id:uid,conteudo:o,updated_at:new Date().toISOString()}).then(function(r){if(r.error)throw r.error})}};
-    hideLogin();out.classList.add('on');setSync('Sincronizando\u2026');pull();
-    clearInterval(poll);poll=setInterval(pull,30000);listen()
+    hideLogin();out.classList.add('on');setSync('Sincronizando\u2026');pull(true);
+    clearInterval(poll);poll=setInterval(function(){if(!document.hidden)pull()},30000);listen()
   }
   function stop(){unlisten();uid=null;userName='';drawHi();dbDoc=null;clearInterval(poll);out.classList.remove('on');setSync('Salvo neste aparelho')}
   window.NotasAuth={logged:function(){return !!uid},setNome:function(n){return sb.auth.updateUser({data:{nome:n}}).then(function(r){if(r.error)throw r.error})}};
@@ -515,8 +527,8 @@ window.NotasInfo=function(){
     })
   };
   document.addEventListener('visibilitychange',function(){if(document.hidden)flush();else pull()});
-  window.addEventListener('focus',pull);
-  window.addEventListener('online',function(){pull();flush()});
+  window.addEventListener('focus',function(){pull()});
+  window.addEventListener('online',function(){pull(true);flush()});
   sb.auth.onAuthStateChange(function(ev,session){
     setTimeout(function(){
       if(session&&session.user){if(uid!==session.user.id)start(session)}

@@ -94,9 +94,11 @@
   function wave(){
     stopWave();
     var c=inn.querySelector('.i-wave');if(!c)return;
-    var g=c.getContext('2d'),W=c.width,H=c.height,buf=null,ph=0;
-    (function loop(){
+    var g=c.getContext('2d'),W=c.width,H=c.height,buf=null,ph=0,lf=0;
+    (function loop(ts){
       rafW=requestAnimationFrame(loop);
+      ts=ts||performance.now();
+      if(document.hidden||ts-lf<33)return;lf=ts;
       g.clearRect(0,0,W,H);
       var gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#ffd60a');gr.addColorStop(.5,'#ff9f0a');gr.addColorStop(1,'#ff375f');
       g.strokeStyle=gr;g.lineWidth=4;g.lineCap='round';g.lineJoin='round';g.beginPath();

@@ -20,6 +20,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe U
 
 /* fundo: a foto da referencia, levemente desfocada */
 .bgph{position:fixed;inset:0;z-index:-1;background:#b9babd url(bg.jpg) 50% 42%/cover no-repeat}
+@supports (background-image:image-set(url(a.webp) type("image/webp"))){.bgph{background-image:image-set(url(bg.webp) type("image/webp"),url(bg.jpg) type("image/jpeg"))}}
 .bgph::after{content:"";position:absolute;inset:0;background:var(--ovl);transition:background .6s}
 
 /* ===== estrutura ===== */
@@ -107,6 +108,8 @@ h1{font-size:30px;letter-spacing:-.03em;font-weight:650}
 .add:focus-visible{outline:2px solid #ff9f0a;outline-offset:2px}
 
 .grid{flex:1;overflow:auto;padding:6px 42px 42px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;align-content:start;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+.grid{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.side,.sres,.fpop{overscroll-behavior:contain}
 .grid::-webkit-scrollbar{width:8px}
 .grid::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28);border-radius:8px}
 .empty{grid-column:1/-1;color:var(--ink2);padding:60px 0;font-size:15px}
@@ -324,6 +327,12 @@ h1{font-size:30px;letter-spacing:-.03em;font-weight:650}
   .grid{padding:6px 18px 90px}
 }
 @media (max-width:420px){.lcard{padding:26px 20px 18px;border-radius:32px}}
+/* celular: 16px evita o zoom automático do iOS ao focar; um blur só no login (dois empilhados pesam) */
+@media (max-width:760px){
+  .search,.hi-in,.note .nb,.note input{font-size:16px}
+  .login{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(10,12,18,.55)}
+  .lcard{backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+}
 @media (prefers-reduced-motion:reduce){
   .login.open,.lcard,.islp,.page.in{animation:none}
   .islp,.islin{transition-duration:.01s}
