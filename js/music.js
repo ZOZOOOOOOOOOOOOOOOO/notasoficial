@@ -34,7 +34,7 @@
 
     bus=ctx.createGain();
     var dry=ctx.createGain();dry.gain.value=.62;
-    var conv=ctx.createConvolver();conv.buffer=impulse(ctx,5.5,2.4);
+    var conv=ctx.createConvolver();conv.buffer=impulse(ctx,3.4,2.6);
     var wet=ctx.createGain();wet.gain.value=.6;
     bus.connect(dry);dry.connect(master);
     bus.connect(conv);conv.connect(wet);wet.connect(master);
@@ -57,11 +57,10 @@
     ns.start();lfo.start()
   }
 
-  function voice(m,t,dur,gain,cut,pn){
-    var o1=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),g2=ctx.createGain(),f=ctx.createBiquadFilter(),p=pan(pn);
-    o1.type='sine';o2.type='triangle';
-    o1.frequency.value=hz(m);o2.frequency.value=hz(m);
-    o1.detune.value=-5;o2.detune.value=6;g2.gain.value=.32;
+  function voice(m,t,dur,gain,cut,pn,tri){
+    var o1=ctx.createOscillator(),o2=tri?ctx.createOscillator():null,g=ctx.createGain(),g2=tri?ctx.createGain():null,f=ctx.createBiquadFilter(),p=pan(pn);
+    o1.type='sine';o1.frequency.value=hz(m);o1.detune.value=-5;
+    if(tri){o2.type='triangle';o2.frequency.value=hz(m);o2.detune.value=6;g2.gain.value=.32}
     f.type='lowpass';f.Q.value=.3;
     f.frequency.setValueAtTime(cut*.55,t);f.frequency.linearRampToValueAtTime(cut,t+5);
     var a=5,r=7;
@@ -69,12 +68,12 @@
     g.gain.linearRampToValueAtTime(gain,t+a);
     g.gain.setValueAtTime(gain,t+dur);
     g.gain.linearRampToValueAtTime(0,t+dur+r);
-    o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(f);f.connect(p);p.connect(bus);
-    o1.start(t);o2.start(t);o1.stop(t+dur+r+.2);o2.stop(t+dur+r+.2)
+    o1.connect(g);if(tri){o2.connect(g2);g2.connect(g)}g.connect(f);f.connect(p);p.connect(bus);
+    o1.start(t);o1.stop(t+dur+r+.2);if(tri){o2.start(t);o2.stop(t+dur+r+.2)}
   }
   function playChord(t,c){
     voice(c[0],t,CHORD,.15,320,0);          // sub
-    for(var i=1;i<c.length;i++)voice(c[i],t+(i-1)*.35,CHORD,.04,1700+i*220,(Math.random()*1.0-.5))
+    for(var i=1;i<c.length;i++)voice(c[i],t+(i-1)*.35,CHORD,.04,1700+i*220,(Math.random()*1.0-.5),i<=2)
   }
   function spark(t){
     var m=SC[Math.floor(Math.random()*SC.length)],f=hz(m);

@@ -32,10 +32,12 @@ function sendNow(){
   clearTimeout(pushT);pending=false;if(!dbDoc)return;setSync('Sincronizando…');
   dbDoc.set({data:data,del:del,u:Date.now()}).then(function(){if(!pending)setSync('Sincronizado')}).catch(function(e){setSync('Falha: '+((e&&e.message)||'erro desconhecido'))})
 }
-function push(){if(!dbDoc)return;pending=true;setSync('Sincronizando…');clearTimeout(pushT);pushT=setTimeout(sendNow,250)}
+function push(){if(!dbDoc)return;pending=true;setSync('Sincronizando…');clearTimeout(pushT);pushT=setTimeout(sendNow,700)}
 function flush(){if(pending)sendNow()}
 window.addEventListener('pagehide',flush);
-function save(){local();push();ilha('saved')}
+var lsT=null;function save(){clearTimeout(lsT);lsT=setTimeout(local,350);push();ilha('saved')}
+window.addEventListener('pagehide',function(){clearTimeout(lsT);local()});
+document.addEventListener('visibilitychange',function(){if(document.hidden){clearTimeout(lsT);local()}});
 function merge(r){
   if(!r)return false;var before=canon([data,del]);
   var rd=r.del||{};Object.keys(rd).forEach(function(id){if(!del[id]||del[id]<rd[id])del[id]=rd[id]});
