@@ -129,6 +129,35 @@ h1{font-size:30px;letter-spacing:-.03em;font-weight:650}
 .hiw .hi{margin-bottom:0}
 .hm{font-size:13px;line-height:18px;color:var(--ink2);opacity:.7}
 .hm::before{content:"\00b7";margin:0 8px}
+/* editor de nota: negrito, fixar e fonte */
+.note .nb{min-height:120px;font-size:14px;line-height:1.55;color:var(--ink);outline:none;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:#ff9f0a;flex:1}
+.note .nb:empty::before{content:attr(data-ph);color:var(--ink2);pointer-events:none}
+.note .nb b{font-weight:700}
+.note input[data-k="t"]{padding-right:28px}
+.pinb{all:unset;cursor:pointer;position:absolute;top:16px;right:16px;width:26px;height:26px;display:grid;place-items:center;border-radius:8px;color:var(--ink2);opacity:0;transition:opacity .2s,background .2s,color .2s}
+.note:hover .pinb,.note:focus-within .pinb,.pinb.on{opacity:1}
+.pinb:hover{background:var(--sel);color:var(--ink)}
+.pinb.on{color:var(--hl)}
+.pinb.on svg{fill:currentColor}
+@media (hover:none){.pinb{opacity:.55}.pinb.on{opacity:1}}
+.pinb:focus-visible,.fmt button:focus-visible,.fo:focus-visible{outline:2px solid #ff9f0a;outline-offset:1px}
+.fmt{display:flex;gap:2px;opacity:.55;transition:opacity .2s}
+.note:hover .fmt,.note:focus-within .fmt{opacity:1}
+@media (hover:none){.fmt{opacity:1}}
+.fmt button{all:unset;cursor:pointer;min-width:26px;height:24px;box-sizing:border-box;padding:0 4px;display:grid;place-items:center;border-radius:8px;font-size:12px;color:var(--ink2);transition:background .2s,color .2s}
+.fmt button:hover{background:var(--sel);color:var(--ink)}
+.fmt .bold{font-weight:800;font-size:13px}
+.fmt .bold.on{background:var(--sel);color:var(--ink)}
+.fmenu{position:absolute;right:14px;bottom:50px;z-index:5;min-width:150px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 36px rgba(0,0,0,.28);animation:lpop .18s ease both}
+.fo{all:unset;cursor:pointer;box-sizing:border-box;padding:8px 10px;border-radius:9px;font-size:14px;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+.fo:hover{background:var(--sel)}
+.fo.on::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--g)}
+.note .row,.fmenu{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",sans-serif}
+.f-serif{font-family:ui-serif,"New York",Georgia,"Times New Roman",serif}
+.f-mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.f-hand{font-family:"Bradley Hand","Segoe Print","Noteworthy","Comic Sans MS",cursive}
+.note.f-mono .nb{font-size:13px}
+.note.f-hand .nb{font-size:16px}
 .hide,.menuBtn,.scrim{display:none}
 .bt{display:flex;align-items:center;gap:4px}
 .hide{cursor:pointer;border:0;background:none;font:inherit;font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--ink2);padding:6px 10px;border-radius:9px}
