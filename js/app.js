@@ -202,6 +202,16 @@ function seen(){try{return localStorage.getItem('notas_lembrete')===todayKey()}c
 function drawPop(){document.getElementById('pop').innerHTML='<div class="pl">Lembrete do dia</div><div class="pd">'+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+'</div><p class="pq">'+FR[fi]+'</p><button class="pn" id="pn">Outra frase</button>';document.getElementById('pn').onclick=function(){fi=(fi+1)%FR.length;drawPop()}}
 document.getElementById('dot').style.display=seen()?'none':'block';
 document.getElementById('bell').onclick=function(){var p=document.getElementById('pop');if(p.classList.contains('open')){p.classList.remove('open');return}drawPop();p.classList.add('open');document.getElementById('dot').style.display='none';try{localStorage.setItem('notas_lembrete',todayKey())}catch(e){}};
+var gptWin=null;
+document.getElementById('gpt').onclick=function(){
+  var url='https://chatgpt.com/';
+  if(isMobile()||matchMedia('(pointer:coarse)').matches){window.open(url,'_blank','noopener');return}
+  var W=460,H=screen.availHeight||800,L=(screen.availLeft||0)+(screen.availWidth||1200)-W,T=screen.availTop||0;
+  var w=window.open(url,'chatgpt_notas','popup=yes,width='+W+',height='+H+',left='+L+',top='+T+',resizable=yes,scrollbars=yes');
+  if(!w){window.open(url,'_blank','noopener');return}
+  try{w.opener=null}catch(e){}
+  gptWin=w;try{w.focus()}catch(e){}
+};
 document.addEventListener('click',function(e){if(!e.target.closest('#pop,#bell'))document.getElementById('pop').classList.remove('open')});
 function isMobile(){return matchMedia('(max-width:760px)').matches}
 function setMenu(open){document.documentElement.classList.toggle('hide-side',!open);try{localStorage.setItem('notas_menu',open?'1':'0')}catch(e){}}
