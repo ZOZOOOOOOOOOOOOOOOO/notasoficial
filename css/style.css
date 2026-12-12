@@ -344,40 +344,55 @@ h1{font-size:30px;letter-spacing:-.03em;font-weight:650}
 .side,.main{contain:layout paint}
 .islp{contain:layout paint}
 
-/* ===== layout curvo (estilo visionOS): paineis que envolvem quem olha =====
-   Esquerda (menu) e direita (ferramentas) viradas em 3D, centro (notas) de frente. Cores/tema inalterados. */
+/* ===== layout em 3 paineis + tela curva =====
+   Aqui so ha o layout plano (que tambem e o fallback sem WebGL e o layout do celular).
+   A curvatura de verdade e feita por js/screen.js: superficie cilindrica em WebGL (foto, vidro, bordas)
+   + cada bloco de conteudo assentado no mesmo cilindro. Nenhuma inclinacao/rotacao de painel. */
 .slab{display:contents}
 .rside{display:none}
+.tfoot{display:flex;flex-direction:column}
+#scr,#glare{display:none}
 @media (min-width:761px){
   .slab{display:block;position:fixed;top:76px;left:46px;right:46px;bottom:34px}
-  .slab .app{position:absolute;inset:0;height:auto;padding:0;gap:20px;perspective:1300px;perspective-origin:50% 45%}
+  .slab .app{position:absolute;inset:0;height:auto;padding:0;gap:20px}
   .side,.main,.rside{border-radius:44px;box-shadow:var(--hi),0 36px 50px -26px rgba(0,0,0,.55)}
-  .side{width:250px;transform-origin:100% 50%;transform:rotateY(22deg);
-    background:linear-gradient(90deg,rgba(0,0,0,.24),rgba(0,0,0,0) 60%),var(--glass)}
-  .main{transform:none}
+  .side{width:250px}
+}
+@media (min-width:761px) and (max-width:1100px){
+  .slab{top:70px;left:22px;right:22px;bottom:26px}
+  .slab .app{gap:16px}
+  .side{width:260px}
 }
 @media (min-width:1101px){
   .rside{display:flex;flex-direction:column;position:relative;flex:none;width:268px;height:100%;padding:24px 16px 16px;
-    border:1px solid var(--line);background:linear-gradient(270deg,rgba(0,0,0,.24),rgba(0,0,0,0) 60%),var(--glass);
-    transform-origin:0 50%;transform:rotateY(-22deg);overflow-x:hidden;overflow-y:auto;scrollbar-width:none;contain:layout paint}
+    border:1px solid var(--line);background:var(--glass);overflow-x:hidden;overflow-y:auto;scrollbar-width:none;contain:layout paint}
   .rside::-webkit-scrollbar{display:none}
   .rside .sec:first-child,.rside #tools>.sec:first-of-type{padding-top:14px}
   .rside #tools{display:flex;flex-direction:column;flex:1;min-height:0}
   .rside .tfoot{margin-top:auto;padding-top:18px}
   .rside .pop{top:56px}
   .slab .head{padding-right:34px}.slab .grid{padding-right:34px}
+  .rside .it{gap:13px;padding:0 14px;font-size:15.5px}
 }
-@media (min-width:761px) and (max-width:1100px){
-  .slab{top:70px;left:22px;right:22px;bottom:26px}
-  .slab .app{gap:16px;perspective:1200px}
-  .side{width:260px}
-}
-@media (max-width:760px){
-  .rside{display:none!important}
-  .app{perspective:none}
-  .side{top:14px;bottom:14px;left:8px;transform-origin:100% 50%;transform:perspective(1500px) translateX(0) rotateY(6deg)}
-  .hide-side .side{transform:perspective(1500px) translateX(-110%) rotateY(6deg)}
-  .main{transform-origin:0 50%;transform:perspective(1300px) rotateY(2deg)}
-}
-.tfoot{display:flex;flex-direction:column}
-@media (min-width:1101px){.rside .it{gap:13px;padding:0 14px;font-size:15.5px}}
+@media (max-width:760px){.rside{display:none!important}}
+
+/* ---- modo curvo (html.cv): ligado pelo js/screen.js quando ha WebGL2 e a janela tem >= 761px ---- */
+html.cv body{background:radial-gradient(125% 100% at 50% 38%,#17181d 0%,#0a0a0d 58%,#030304 100%) fixed}
+html.cv .bgph{display:none}
+html.cv #scr{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+html.cv #glare{display:block;position:fixed;inset:0;z-index:65;pointer-events:none}
+/* a area util segue o retangulo "planificado" da tela, calculado pelo js */
+html.cv .slab{left:var(--fx,46px);top:var(--fy,76px);width:var(--fw,calc(100vw - 92px));height:var(--fh,calc(100vh - 110px));right:auto;bottom:auto}
+/* o vidro, a borda e a sombra dos paineis sao desenhados na superficie curva (shader), nao no DOM */
+html.cv .side,html.cv .main,html.cv .rside{background:none;box-shadow:none;border-color:transparent}
+html.cv .side,html.cv .rside{overflow:visible;contain:none}
+html.cv [data-cv]{transform-origin:0 0}
+html.cv .it,html.cv .nav button,html.cv .modes button{transition:background .25s,border-color .25s}
+html.cv .it:active,html.cv .nav button:active,html.cv .modes button:active{scale:.985}
+html.cv .grid{scrollbar-width:none}
+html.cv .grid::-webkit-scrollbar{display:none}
+html.cv .isl{top:calc(24px + env(safe-area-inset-top,0px))}
+html.cv .login{border-radius:0;clip-path:var(--sclip,none);-webkit-clip-path:var(--sclip,none)}
+html.cv .head{padding-bottom:10px}
+html.cv .grid{padding-top:16px}
+html.cv .head{flex-wrap:wrap;row-gap:14px}
