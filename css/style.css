@@ -369,3 +369,6 @@ h1{font-size:30px;letter-spacing:-.03em;font-weight:650}
   .hide-side .side{transform:perspective(1500px) translateX(-110%) rotateY(6deg)}
   .main{transform-origin:0 50%;transform:perspective(1300px) rotateY(2deg)}
 }
+
+/* folga para a curva da ponta direita não encostar nos botões */
+@media (min-width:761px){.slab .head{padding-right:78px}.slab .grid{padding-right:74px}}

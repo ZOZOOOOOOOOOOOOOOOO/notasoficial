@@ -192,12 +192,24 @@
   }
   ['pointerup','touchend','click','keydown'].forEach(function(ev){document.addEventListener(ev,gesture,true)});
 
-  // aba em segundo plano: pausa para economizar bateria; ao voltar, retoma (no iOS pode precisar de um toque)
-  document.addEventListener('visibilitychange',function(){
-    if(!ctx||!on)return;
-    try{
-      if(document.hidden){ctx.suspend();if(sil)sil.pause()}
-      else{wake();if(sil&&IOS)sil.play().catch(function(){})}
-    }catch(e){}
-  })
+  /* Sair do app / trocar de aba: antes o contexto era suspenso no meio da onda, o que estalava ("travadinho").
+     Agora o volume desce suave (~0,25 s) e só então o áudio é suspenso; ao voltar, retoma em silêncio e sobe suave. */
+  var susT=null;
+  function duck(){
+    if(!ctx||!on||!master)return;
+    clearTimeout(susT);
+    try{var t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.setTargetAtTime(0,t,.05)}catch(e){}
+    susT=setTimeout(function(){
+      if(document.hidden&&ctx&&on&&ctx.state==='running'){try{ctx.suspend()}catch(e){}if(sil)try{sil.pause()}catch(e){}}
+    },320)
+  }
+  function unduck(){
+    if(!ctx||!on||!master)return;
+    clearTimeout(susT);
+    try{var t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(0,t);master.gain.linearRampToValueAtTime(level(),t+.9)}catch(e){}
+    wake();if(sil&&IOS){try{var pr=sil.play();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}
+  }
+  document.addEventListener('visibilitychange',function(){document.hidden?duck():unduck()});
+  window.addEventListener('pagehide',duck);
+  window.addEventListener('pageshow',function(){if(!document.hidden)unduck()});
 })();
