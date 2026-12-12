@@ -1,5 +1,5 @@
-const C='notas-v26';
-const A=['./','js/janelas.js','index.html','css/style.css?v=26','js/config.js','js/supabase.js','js/music.js','js/island.js','js/app.js?v=24','css/bg.webp','css/bg.jpg','css/capa.webp','css/bg-blur.webp','js/imagens.js?v=26','favicon.svg','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','apple-touch-icon.png'];
+const C='notas-v27';
+const A=['./','js/janelas.js','index.html','css/style.css?v=27','js/config.js','js/supabase.js','js/music.js','js/island.js','js/app.js?v=24','css/bg.webp','css/bg.jpg','css/capa.webp','css/bg-blur.webp','js/imagens.js?v=26','favicon.svg','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{
   // cache:'reload' garante arquivos novos (não os guardados pelo cache HTTP do navegador)
   e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()))

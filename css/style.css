@@ -434,7 +434,3 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:-.015em}
 /* janela principal com fundo liso: sem as manchas escuras da foto desfocada */
 html .app>.main.main{background:#8e8a83}
 html[data-theme="dark"] .app>.main.main{background:#3d3d40}
-
-/* botão "Alterar capa" compacto */
-.cvb #capaSet{height:1.5rem;min-width:0;padding:0 .5rem;gap:.25rem;font-size:.64rem;font-weight:500}
-.cvb #capaSet svg{width:.75rem;height:.75rem}
