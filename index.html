@@ -19,13 +19,14 @@
 <link rel="preload" as="image" href="css/bg.webp" type="image/webp">
 <link rel="preload" as="image" href="css/bg-blur.webp" type="image/webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/style.css?v=23">
+<link rel="stylesheet" href="css/style.css?v=25">
 <script src="js/config.js" defer></script>
 <script src="js/supabase.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/island.js" defer></script>
-<script src="js/app.js" defer></script>
+<script src="js/app.js?v=24" defer></script>
 <script src="js/imagens.js?v=23" defer></script>
+<script src="js/janelas.js" defer></script>
 </head>
 <body>
 <div class="bgph" aria-hidden="true"></div>
@@ -63,6 +64,7 @@
   <aside class="right" id="right" aria-label="Lembrete e notas recentes"><div id="rq"></div><h2>Notas recentes</h2><div id="trend"></div></aside>
   <div class="wbar"><span></span><button type="button" id="wpill" aria-label="Mostrar ou ocultar painéis laterais" title="Mostrar ou ocultar painéis laterais"></button></div>
   <button class="menuBtn" id="menuBtn">Menu</button>
+  <nav class="mtabs" id="mtabs" aria-label="Janelas"><button type="button" data-j="side">Perfil</button><button type="button" data-j="main" class="on">Notas</button><button type="button" data-j="right">Lembrete</button></nav>
 </div>
 
 <div class="login" id="login"><div class="lcard" role="dialog" aria-modal="true" aria-labelledby="lt">

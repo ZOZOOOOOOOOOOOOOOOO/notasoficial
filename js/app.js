@@ -452,7 +452,7 @@ document.addEventListener('click',function(e){if(!e.target.closest('#pop,#bell')
 function isMobile(){return matchMedia('(max-width:999px)').matches}
 function togglePaineis(){if(isMobile())setMenu(true);else document.documentElement.classList.toggle('focus')}
 document.getElementById('wpill').onclick=togglePaineis;
-function setMenu(open){document.documentElement.classList.toggle('hide-side',!open);try{localStorage.setItem('notas_menu',open?'1':'0')}catch(e){}}
+function setMenu(open){if(isMobile()){if(window.Janelas)window.Janelas.ir(open?'side':'main');return}document.documentElement.classList.toggle('hide-side',!open);try{localStorage.setItem('notas_menu',open?'1':'0')}catch(e){}}
 try{if(localStorage.getItem('notas_menu')==='0')document.documentElement.classList.add('hide-side')}catch(e){}
 document.getElementById('hide').onclick=function(){setMenu(false)};
 document.getElementById('menuBtn').onclick=function(){setMenu(true)};

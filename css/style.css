@@ -409,3 +409,28 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:-.015em}
 .cvb svg{width:1rem;height:1rem}
 .cvb [hidden],.it[hidden]{display:none}
 @media (max-width:999px){.cvb{top:auto;bottom:12px;right:96px}}
+
+/* ===== celular: as mesmas três janelas de vidro do PC, lado a lado (deslize) ===== */
+.mtabs{display:none}
+@media (max-width:999px){
+  .app{display:flex;gap:8px;padding:62px 16px calc(58px);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+  .app::-webkit-scrollbar,.scrim,.menuBtn,.hide,.hide-side .scrim,.hide-side .menuBtn{display:none}
+  .app>.side,.app>.main,.app>.right,.focus .app>.side,.focus .app>.main,.focus .app>.right,.hide-side .app>.side{
+    position:relative;left:auto;right:auto;top:auto;bottom:auto;z-index:auto;flex:none;width:calc(100vw - 32px);height:100%;
+    border-radius:28px;transform:none;opacity:1;visibility:visible;scroll-snap-align:center;scroll-snap-stop:always;--x:16px;--y:62px;
+    background:linear-gradient(var(--glass),var(--glass)),var(--fundo-blur,url(bg-blur.webp)) calc((100vw - var(--bw))/2 - var(--x)) calc((100vh - var(--bh))/2 - var(--y))/var(--bw) var(--bh) no-repeat,#777066}
+  .app>.right{display:block;padding:1.7rem 1.35rem;overflow:auto}
+  .cvb{right:12px}
+  .mtabs{display:flex;position:fixed;z-index:12;left:50%;transform:translateX(-50%);bottom:calc(9px + env(safe-area-inset-bottom,0px));gap:4px;padding:4px;border-radius:99px;background:var(--pop);border:1px solid var(--line)}
+  .mtabs button{all:unset;cursor:pointer;padding:8px 18px;border-radius:99px;font-size:13px;font-weight:600;color:var(--ink2)}
+  .mtabs button.on{background:var(--blue);color:#fff}
+  .mtabs button:focus-visible{outline:2px solid #8cc4ff}
+}
+
+/* tela principal com cor uniforme: sem as manchas escuras da foto desfocada */
+.app .main.main{background:#8b867e}
+:root[data-theme="dark"] .app .main.main{background:#323134}
+
+/* janela principal com fundo liso: sem as manchas escuras da foto desfocada */
+html .app>.main.main{background:#8e8a83}
+html[data-theme="dark"] .app>.main.main{background:#3d3d40}
