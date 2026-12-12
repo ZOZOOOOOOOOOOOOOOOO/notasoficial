@@ -344,36 +344,28 @@ h1{font-size:30px;letter-spacing:-.03em;font-weight:650}
 .side,.main{contain:layout paint}
 .islp{contain:layout paint}
 
-/* ===== layout curvo (estilo visionOS): barra lateral + tela principal como uma lamina so, em perspectiva =====
-   Somente forma/curvatura. Cores, vidro, fundo e tema continuam os mesmos. */
+/* ===== layout curvo (estilo visionOS): UMA lamina, curva continua de ponta a ponta =====
+   Silhueta curva gerada por js/curve.js (clip-path) + giro 3D da lamina inteira. Cores/tema inalterados. */
+.slab>svg.cv{display:none}
 @media (min-width:761px){
-  :root{--curve-r:46px}
-  .app{gap:0;padding:72px 38px 34px;perspective:1500px;perspective-origin:50% 42%}
-  /* a lamina e uma so: lateral e principal se encostam, cada uma virada num angulo (a lateral chega mais perto, a direita se afasta) */
-  .side,.main{box-shadow:var(--hi);will-change:transform}
-  .side{
-    border-right:0;border-radius:var(--curve-r) 0 0 var(--curve-r);
-    transform-origin:100% 50%;transform:rotateY(10deg);
-    background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0) 55%),var(--glass);
-    box-shadow:var(--hi),0 40px 50px -28px rgba(0,0,0,.55)
-  }
-  .main{
-    border-radius:0 var(--curve-r) var(--curve-r) 0;
-    transform-origin:0 50%;transform:rotateY(3.5deg);
-    background:linear-gradient(270deg,rgba(0,0,0,.20),rgba(0,0,0,0) 38%),var(--glass);
-    box-shadow:var(--hi),0 40px 50px -28px rgba(0,0,0,.55)
-  }
-  /* linha de dobra entre as duas faces da lamina */
-  .main::before{content:"";position:absolute;z-index:3;top:0;bottom:0;left:0;width:1px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.22) 50%,rgba(255,255,255,.04));pointer-events:none}
+  .slab{position:fixed;top:72px;left:38px;right:38px;bottom:34px;transform:perspective(1500px) rotateY(5deg);transform-origin:50% 50%}
+  .slab .app{position:absolute;inset:0;height:auto;padding:0;gap:0}
+  .slab>svg.cv{display:block;position:absolute;inset:-80px;width:calc(100% + 160px);height:calc(100% + 160px);overflow:visible;pointer-events:none}
+  .slab>svg.cv.sh{z-index:0}
+  .slab>.app{z-index:1}
+  .slab>svg.cv.ln{z-index:2}
+  .side,.main{border:0;border-radius:0;box-shadow:none}
+  .side{background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0) 55%),var(--glass)}
+  .main{background:linear-gradient(270deg,rgba(0,0,0,.22),rgba(0,0,0,0) 40%),var(--glass)}
+  .main::before{content:"";position:absolute;z-index:3;top:0;bottom:0;left:0;width:1px;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.2) 50%,rgba(255,255,255,.03));pointer-events:none}
 }
 @media (min-width:761px) and (max-width:1100px){
-  .app{padding:70px 22px 26px;perspective:1300px}
+  .slab{top:70px;left:22px;right:22px;bottom:26px;transform:perspective(1300px) rotateY(4deg)}
 }
 @media (max-width:760px){
-  /* celular: a gaveta lateral entra curva e a tela principal ganha leve perspectiva */
+  .slab{display:contents}
   .app{perspective:none}
   .side{top:14px;bottom:14px;left:8px;transform-origin:100% 50%;transform:perspective(1500px) translateX(0) rotateY(6deg)}
   .hide-side .side{transform:perspective(1500px) translateX(-110%) rotateY(6deg)}
   .main{transform-origin:0 50%;transform:perspective(1300px) rotateY(2deg)}
 }
-@media (prefers-reduced-motion:reduce){.side,.main{will-change:auto}}

@@ -23,6 +23,7 @@
 <script src="js/music.js" defer></script>
 <script src="js/island.js" defer></script>
 <script src="js/app.js" defer></script>
+<script src="js/curve.js" defer></script>
 </head>
 <body>
 <div class="bgph" aria-hidden="true"></div>
@@ -32,7 +33,7 @@
   <div class="sr-only" id="islLive" aria-live="polite"></div>
 </div>
 
-<div class="app">
+<div class="slab" id="slab"><div class="app">
   <div class="scrim" id="scrim"></div>
   <aside class="side">
     <div class="brand"><span class="bm"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><defs><linearGradient id="bmg" gradientUnits="userSpaceOnUse" x1="5" y1="0" x2="19" y2="0"><stop offset="0" stop-color="#ffd60a"/><stop offset=".5" stop-color="#ff9f0a"/><stop offset="1" stop-color="#ff375f"/></linearGradient></defs><path d="M5 7h14M5 12h14M5 17h8" stroke="url(#bmg)"/></svg>Notas</span><span class="bt"><button class="hide" id="hide">Ocultar</button></span></div>
@@ -58,7 +59,7 @@
   </aside>
   <main class="main" id="main"></main>
   <button class="menuBtn" id="menuBtn">Menu</button>
-</div>
+</div></div>
 
 <div class="login" id="login"><div class="lcard" role="dialog" aria-modal="true" aria-labelledby="lt">
   <img class="llogo" src="icons/icon-192.png" alt="" width="64" height="64">
