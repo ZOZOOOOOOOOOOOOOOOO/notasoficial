@@ -1,4 +1,4 @@
-const C='notas-v15';
+const C='notas-v20';
 const A=['./','index.html','css/style.css','js/config.js','js/supabase.js','js/music.js','js/island.js','js/app.js','css/bg.webp','css/bg.jpg','favicon.svg','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{
   // cache:'reload' garante arquivos novos (não os guardados pelo cache HTTP do navegador)

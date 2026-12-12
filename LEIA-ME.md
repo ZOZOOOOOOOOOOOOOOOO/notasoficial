@@ -21,7 +21,7 @@ Com o site publicado (https), o Chrome mostra o botão de instalar na barra de e
 
 ## Visual novo (vidro fosco + ilha dinâmica + música)
 
-- **Fundo:** `css/bg.jpg` (foto da sala de aula da referência, sem o painel). Para usar outra foto, troque esse arquivo mantendo o nome. Uma foto de 2000 px ou mais de largura fica mais nítida em telas grandes.
+- **Fundo:** `css/bg.jpg` e `css/bg.webp` (foto com cor realçada). Para trocar, substitua os dois mantendo o nome.
 - **Tema:** Claro é o visual da referência; Escuro escurece a foto e o vidro. A escolha fica salva neste aparelho.
 - **Ilha dinâmica:** pílula no topo, centralizada. Em repouso mostra o status de sincronização, a hora e o equalizador da música. Avisa ao salvar, fixar, criar, excluir (com botão Desfazer), trocar de página, modo ou tema. Ao tocar, abre o painel com saudação, lembrete do dia, player, resumo das notas e atalho de nova nota. Esc ou toque fora fecha.
 - **Música "Aurora Drift":** gerada ao vivo no navegador (`js/music.js`), sem arquivo de áudio. Liga na primeira interação, porque os navegadores bloqueiam som automático. Liga e desliga em "Música ambiente" no menu ou no player da ilha. Pausa sozinha com a aba em segundo plano. A escolha e o volume ficam salvos.

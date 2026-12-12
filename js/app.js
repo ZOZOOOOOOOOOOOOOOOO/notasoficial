@@ -51,7 +51,7 @@ function merge(r){
   return before!==canon([data,del])}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function isDark(){return document.documentElement.getAttribute('data-theme')==='dark'}
-function themeUI(){var d=isDark();document.getElementById('td').className=d?'on':'';document.getElementById('tl').className=d?'':'on';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#0b0e14':'#aeb0b4')}
+function themeUI(){var d=isDark();document.getElementById('td').className=d?'on':'';document.getElementById('tl').className=d?'':'on';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#000000':'#000000')}
 function setTheme(n){var ch=document.documentElement.getAttribute('data-theme')!==n;document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('notas_tema2',n)}catch(e){}themeUI();if(ch)ilha('toast',n==='dark'?'moon':'sun',n==='dark'?'Tema escuro':'Tema claro')}
 var ICN={estrategias:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>',
  melhorias:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
