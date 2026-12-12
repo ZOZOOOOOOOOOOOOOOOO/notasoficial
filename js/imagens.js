@@ -71,7 +71,7 @@
   /* ===== capa (banner): <img> própria, em alta resolução, guardada no IndexedDB ===== */
   (function(){
     var img=document.getElementById('capaImg'),inp=document.getElementById('capaFile'),
-        bt=document.getElementById('capaSet'),rs=document.getElementById('capaReset');
+        bt=document.getElementById('capaSet');
     var LADO=2400,atual=null,mexeu=false;
     function banco(modo,acao){
       return new Promise(function(ok,erro){
@@ -89,7 +89,6 @@
       if(atual&&atual.indexOf('blob:')===0)URL.revokeObjectURL(atual);
       atual=src;
       if(src){img.src=src;img.hidden=false}else{img.hidden=true;img.removeAttribute('src')}
-      rs.hidden=!src
     }
     function guardar(dataUrl){
       return banco('readwrite',function(s){return s.put(dataUrl,'capa')})
@@ -121,12 +120,6 @@
         aviso('warn',/\.(heic|heif)$/i.test(file.name)?'Foto HEIC não abre aqui. Use JPG ou PNG':'Não consegui abrir essa imagem')
       };
       foto.src=u
-    };
-    rs.onclick=function(e){
-      e.stopPropagation();mexeu=true;mostrar(null);
-      try{localStorage.removeItem('notas_capa')}catch(x){}
-      banco('readwrite',function(s){return s['delete']('capa')}).catch(function(){});
-      aviso('check','Capa original restaurada')
     };
     /* carrega a capa salva (inclusive a da versão anterior, no localStorage) */
     banco('readonly',function(s){return s.get('capa')}).catch(function(){}).then(function(d){
