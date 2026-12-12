@@ -344,31 +344,40 @@ h1{font-size:30px;letter-spacing:-.03em;font-weight:650}
 .side,.main{contain:layout paint}
 .islp{contain:layout paint}
 
-/* ===== layout curvo (estilo visionOS): UMA lamina, curva continua de ponta a ponta =====
-   Silhueta curva gerada por js/curve.js (clip-path) + giro 3D da lamina inteira. Cores/tema inalterados. */
-.slab>svg.cv{display:none}
+/* ===== layout curvo (estilo visionOS): paineis que envolvem quem olha =====
+   Esquerda (menu) e direita (ferramentas) viradas em 3D, centro (notas) de frente. Cores/tema inalterados. */
+.slab{display:contents}
+.rside{display:none}
 @media (min-width:761px){
-  .slab{position:fixed;top:72px;left:38px;right:38px;bottom:34px;transform:perspective(1500px) rotateY(5deg);transform-origin:50% 50%}
-  .slab .app{position:absolute;inset:0;height:auto;padding:0;gap:0}
-  .slab>svg.cv{display:block;position:absolute;inset:-80px;width:calc(100% + 160px);height:calc(100% + 160px);overflow:visible;pointer-events:none}
-  .slab>svg.cv.sh{z-index:0}
-  .slab>.app{z-index:1}
-  .slab>svg.cv.ln{z-index:2}
-  .side,.main{border:0;border-radius:0;box-shadow:none}
-  .side{background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0) 55%),var(--glass)}
-  .main{background:linear-gradient(270deg,rgba(0,0,0,.22),rgba(0,0,0,0) 40%),var(--glass)}
-  .main::before{content:"";position:absolute;z-index:3;top:0;bottom:0;left:0;width:1px;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.2) 50%,rgba(255,255,255,.03));pointer-events:none}
+  .slab{display:block;position:fixed;top:76px;left:46px;right:46px;bottom:34px}
+  .slab .app{position:absolute;inset:0;height:auto;padding:0;gap:20px;perspective:1300px;perspective-origin:50% 45%}
+  .side,.main,.rside{border-radius:44px;box-shadow:var(--hi),0 36px 50px -26px rgba(0,0,0,.55)}
+  .side{width:250px;transform-origin:100% 50%;transform:rotateY(22deg);
+    background:linear-gradient(90deg,rgba(0,0,0,.24),rgba(0,0,0,0) 60%),var(--glass)}
+  .main{transform:none}
+}
+@media (min-width:1101px){
+  .rside{display:flex;flex-direction:column;position:relative;flex:none;width:268px;height:100%;padding:24px 16px 16px;
+    border:1px solid var(--line);background:linear-gradient(270deg,rgba(0,0,0,.24),rgba(0,0,0,0) 60%),var(--glass);
+    transform-origin:0 50%;transform:rotateY(-22deg);overflow-x:hidden;overflow-y:auto;scrollbar-width:none;contain:layout paint}
+  .rside::-webkit-scrollbar{display:none}
+  .rside .sec:first-child,.rside #tools>.sec:first-of-type{padding-top:14px}
+  .rside #tools{display:flex;flex-direction:column;flex:1;min-height:0}
+  .rside .tfoot{margin-top:auto;padding-top:18px}
+  .rside .pop{top:56px}
+  .slab .head{padding-right:34px}.slab .grid{padding-right:34px}
 }
 @media (min-width:761px) and (max-width:1100px){
-  .slab{top:70px;left:22px;right:22px;bottom:26px;transform:perspective(1300px) rotateY(4deg)}
+  .slab{top:70px;left:22px;right:22px;bottom:26px}
+  .slab .app{gap:16px;perspective:1200px}
+  .side{width:260px}
 }
 @media (max-width:760px){
-  .slab{display:contents}
+  .rside{display:none!important}
   .app{perspective:none}
   .side{top:14px;bottom:14px;left:8px;transform-origin:100% 50%;transform:perspective(1500px) translateX(0) rotateY(6deg)}
   .hide-side .side{transform:perspective(1500px) translateX(-110%) rotateY(6deg)}
   .main{transform-origin:0 50%;transform:perspective(1300px) rotateY(2deg)}
 }
-
-/* folga para a curva da ponta direita não encostar nos botões */
-@media (min-width:761px){.slab .head{padding-right:78px}.slab .grid{padding-right:74px}}
+.tfoot{display:flex;flex-direction:column}
+@media (min-width:1101px){.rside .it{gap:13px;padding:0 14px;font-size:15.5px}}
