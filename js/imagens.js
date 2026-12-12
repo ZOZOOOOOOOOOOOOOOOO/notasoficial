@@ -4,7 +4,6 @@
   'use strict';
   var root=document.documentElement,urls={};
   var TIPOS={
-    capa:{w:900,h:333,q:.84,nome:'Capa'},
     fundo:{w:2560,h:1434,q:.84,nome:'Fundo'}
   };
   function aviso(k,t){if(window.Ilha)window.Ilha.toast(k,t)}
@@ -35,7 +34,6 @@
     return c
   }
   function aplicar(){
-    cssUrl('--capa',ler('notas_capa'));
     var f=ler('notas_fundo'),b=ler('notas_fundo_blur');
     cssUrl('--fundo',f&&b?f:null);cssUrl('--fundo-blur',f&&b?b:null);
     Object.keys(TIPOS).forEach(function(t){
@@ -51,7 +49,7 @@
         var c=cortar(img,o);
         if(tipo==='fundo')localStorage.setItem('notas_fundo_blur',desfocar(c).toDataURL('image/jpeg',.85));
         localStorage.setItem('notas_'+tipo,c.toDataURL('image/jpeg',o.q));
-        aplicar();aviso('check',o.nome+(tipo==='capa'?' alterada':' alterado'))
+        aplicar();aviso('check',o.nome+' alterado')
       }catch(e){
         try{if(tipo==='fundo'){if(antes.b)localStorage.setItem('notas_fundo_blur',antes.b);else localStorage.removeItem('notas_fundo_blur')}}catch(x){}
         aplicar();aviso('warn','Sem espaço para salvar a foto')
@@ -67,8 +65,73 @@
     rs.onclick=function(e){
       e.stopPropagation();
       try{localStorage.removeItem('notas_'+tipo);if(tipo==='fundo')localStorage.removeItem('notas_fundo_blur')}catch(x){}
-      aplicar();aviso('check',TIPOS[tipo].nome+(tipo==='capa'?' original restaurada':' original restaurado'))
+      aplicar();aviso('check',TIPOS[tipo].nome+' original restaurado')
     }
   });
+  /* ===== capa (banner): <img> própria, em alta resolução, guardada no IndexedDB ===== */
+  (function(){
+    var img=document.getElementById('capaImg'),inp=document.getElementById('capaFile'),
+        bt=document.getElementById('capaSet'),rs=document.getElementById('capaReset');
+    var LADO=2400,atual=null,mexeu=false;
+    function banco(modo,acao){
+      return new Promise(function(ok,erro){
+        var req=indexedDB.open('notas_imagens',1);
+        req.onupgradeneeded=function(){req.result.createObjectStore('img')};
+        req.onerror=function(){erro(req.error)};
+        req.onsuccess=function(){
+          var db=req.result,tx=db.transaction('img',modo),r=acao(tx.objectStore('img'));
+          tx.oncomplete=function(){db.close();ok(r.result)};
+          tx.onerror=tx.onabort=function(){db.close();erro(tx.error)}
+        }
+      })
+    }
+    function mostrar(src){
+      if(atual&&atual.indexOf('blob:')===0)URL.revokeObjectURL(atual);
+      atual=src;
+      if(src){img.src=src;img.hidden=false}else{img.hidden=true;img.removeAttribute('src')}
+      rs.hidden=!src
+    }
+    function guardar(dataUrl){
+      return banco('readwrite',function(s){return s.put(dataUrl,'capa')})
+        .then(function(){try{localStorage.removeItem('notas_capa')}catch(e){}})
+        .catch(function(){localStorage.setItem('notas_capa',dataUrl)})
+    }
+    function preparar(foto){
+      var w=foto.naturalWidth,h=foto.naturalHeight,k=Math.min(1,LADO/Math.max(w,h));
+      var c=tela(w*k,h*k),g=c.getContext('2d');
+      g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+      g.imageSmoothingQuality='high';g.drawImage(foto,0,0,c.width,c.height);
+      return c.toDataURL('image/jpeg',.92)
+    }
+    bt.onclick=function(e){e.stopPropagation();inp.click()};
+    inp.onchange=function(){
+      var file=inp.files&&inp.files[0];inp.value='';
+      if(!file)return;
+      var u=URL.createObjectURL(file),foto=new Image();
+      foto.onload=function(){
+        var d;
+        try{d=preparar(foto)}catch(e){aviso('warn','Não consegui processar essa imagem');return}
+        finally{URL.revokeObjectURL(u)}
+        mexeu=true;mostrar(d);
+        guardar(d).then(function(){aviso('check','Capa alterada')})
+          .catch(function(){aviso('warn','Capa trocada, mas não deu para salvar')})
+      };
+      foto.onerror=function(){
+        URL.revokeObjectURL(u);
+        aviso('warn',/\.(heic|heif)$/i.test(file.name)?'Foto HEIC não abre aqui. Use JPG ou PNG':'Não consegui abrir essa imagem')
+      };
+      foto.src=u
+    };
+    rs.onclick=function(e){
+      e.stopPropagation();mexeu=true;mostrar(null);
+      try{localStorage.removeItem('notas_capa')}catch(x){}
+      banco('readwrite',function(s){return s['delete']('capa')}).catch(function(){});
+      aviso('check','Capa original restaurada')
+    };
+    /* carrega a capa salva (inclusive a da versão anterior, no localStorage) */
+    banco('readonly',function(s){return s.get('capa')}).catch(function(){}).then(function(d){
+      if(!mexeu)mostrar(ler('notas_capa')||d||null)
+    })
+  })();
   aplicar()
 })();

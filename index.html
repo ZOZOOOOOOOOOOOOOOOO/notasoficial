@@ -19,13 +19,13 @@
 <link rel="preload" as="image" href="css/bg.webp" type="image/webp">
 <link rel="preload" as="image" href="css/bg-blur.webp" type="image/webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=23">
 <script src="js/config.js" defer></script>
 <script src="js/supabase.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/island.js" defer></script>
 <script src="js/app.js" defer></script>
-<script src="js/imagens.js" defer></script>
+<script src="js/imagens.js?v=23" defer></script>
 </head>
 <body>
 <div class="bgph" aria-hidden="true"></div>
@@ -38,7 +38,7 @@
 <div class="app">
   <div class="scrim" id="scrim"></div>
   <aside class="side" aria-label="Perfil e menu">
-    <div class="cover"><div class="cvb"><button type="button" id="capaReset" title="Restaurar capa original" aria-label="Restaurar capa original" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 20v-6h6"/></svg></button><button type="button" id="capaSet" aria-label="Alterar capa"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 18 5-5 3 3 3-3 4 4"/></svg>Alterar capa</button></div><input type="file" id="capaFile" accept="image/*" hidden><button class="hide" id="hide">Ocultar</button></div>
+    <div class="cover"><img class="cvimg" id="capaImg" alt="" hidden><div class="cvb"><button type="button" id="capaReset" title="Restaurar capa original" aria-label="Restaurar capa original" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 20v-6h6"/></svg></button><button type="button" id="capaSet" aria-label="Alterar capa"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 18 5-5 3 3 3-3 4 4"/></svg>Alterar capa</button></div><input type="file" id="capaFile" accept="image/*" hidden><button class="hide" id="hide">Ocultar</button></div>
     <div class="prof"><span class="av" id="av">V</span><span class="pnm"><b id="pname">Visitante</b><span class="sync" id="sync">Salvo neste aparelho</span></span><button type="button" class="circ" id="edit" title="Editar nome" aria-label="Editar nome"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></button></div>
     <div class="hiw"><div class="hi" id="hi"></div></div>
     <div class="meta" id="meta"></div>

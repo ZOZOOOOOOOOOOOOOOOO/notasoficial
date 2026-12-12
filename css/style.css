@@ -399,7 +399,9 @@ h1{font-size:1.3rem;font-weight:700;letter-spacing:-.015em}
 }
 
 /* ===== capa e fundo personalizáveis ===== */
-.cover{background-image:var(--capa,url(capa.webp))}
+.cover{background-image:url(capa.webp)}
+.cvimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit}
+.cvimg[hidden]{display:none}
 .cvb{position:absolute;top:.6rem;right:.6rem;display:flex;gap:.4rem}
 .cvb button{all:unset;box-sizing:border-box;cursor:pointer;height:2rem;min-width:2rem;padding:0 .6rem;display:flex;align-items:center;justify-content:center;gap:.35rem;border-radius:99px;background:rgba(0,0,0,.5);font-size:.75rem;font-weight:600}
 .cvb button:hover{background:rgba(0,0,0,.72)}
