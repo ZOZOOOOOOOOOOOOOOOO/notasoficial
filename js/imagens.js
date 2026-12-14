@@ -1,5 +1,6 @@
 /* Capa do perfil e fundo do site: o usuário pode trocar por uma foto dele.
-   A foto é reduzida no próprio aparelho e fica salva só neste navegador. */
+   A foto é reduzida no próprio aparelho. O fundo fica só neste navegador;
+   a capa acompanha a conta. */
 (function(){
   'use strict';
   var root=document.documentElement,urls={};
@@ -72,7 +73,7 @@
   (function(){
     var img=document.getElementById('capaImg'),inp=document.getElementById('capaFile'),
         bt=document.getElementById('capaSet');
-    var LADO=2400,atual=null,mexeu=false;
+    var LADO=2000,atual=null,mexeu=false;
     function banco(modo,acao){
       return new Promise(function(ok,erro){
         var req=indexedDB.open('notas_imagens',1);
@@ -100,8 +101,76 @@
       var c=tela(w*k,h*k),g=c.getContext('2d');
       g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
       g.imageSmoothingQuality='high';g.drawImage(foto,0,0,c.width,c.height);
-      return c.toDataURL('image/jpeg',.92)
+      return c.toDataURL('image/jpeg',.88)
     }
+    /* sincronização pela conta: tabela "capas" (veja supabase-capa.sql).
+       meta: uid = dono da capa guardada aqui, t = versão na nuvem, pend = falta enviar */
+    var conta=null,versao=0,ocupado=false,deNovo=false,avisou=false;
+    function lerMeta(){try{return JSON.parse(ler('notas_capa_meta'))||{}}catch(e){return {}}}
+    function gravarMeta(m){try{localStorage.setItem('notas_capa_meta',JSON.stringify(m))}catch(e){}}
+    function local(){
+      return banco('readonly',function(s){return s.get('capa')}).catch(function(){}).then(function(d){return ler('notas_capa')||d||null})
+    }
+    function apagarLocal(){
+      try{localStorage.removeItem('notas_capa');localStorage.removeItem('notas_capa_meta')}catch(e){}
+      return banco('readwrite',function(s){return s['delete']('capa')}).catch(function(){})
+    }
+    function falhou(e){
+      if(avisou)return;avisou=true;
+      var semTabela=e&&(e.code==='PGRST205'||e.code==='42P01');
+      aviso('warn',semTabela?'Falta rodar o supabase-capa.sql':'Capa ainda não sincronizada')
+    }
+    function enviar(c,dado){
+      var v=versao,t=new Date().toISOString();
+      return c.sb.from('capas').upsert({user_id:c.uid,imagem:dado,updated_at:t}).then(function(r){
+        if(r.error)throw r.error;
+        if(v===versao&&conta===c)gravarMeta({uid:c.uid,t:Date.parse(t),pend:false})
+      })
+    }
+    function sincronizar(){
+      var c=conta;if(!c)return;
+      if(ocupado){deNovo=true;return}
+      ocupado=true;
+      var v=versao,m=lerMeta();
+      function valido(){return conta===c&&v===versao}
+      /* capa de outra conta neste aparelho: não mostrar nem enviar */
+      var antes=m.uid&&m.uid!==c.uid?apagarLocal().then(function(){m={};if(valido())mostrar(null)}):Promise.resolve();
+      antes.then(local).then(function(dado){
+        if(!valido())return;
+        if(m.pend&&dado)return enviar(c,dado);
+        return c.sb.from('capas').select('updated_at').eq('user_id',c.uid).maybeSingle().then(function(r){
+          if(r.error)throw r.error;
+          if(!valido())return;
+          if(!r.data){if(dado)return enviar(c,dado);return}
+          var t=Date.parse(r.data.updated_at);
+          if(dado&&m.t===t)return;
+          return c.sb.from('capas').select('imagem').eq('user_id',c.uid).maybeSingle().then(function(x){
+            if(x.error)throw x.error;
+            var nova=x.data&&x.data.imagem;
+            if(!valido()||!nova||nova.indexOf('data:image/')!==0)return;
+            mostrar(nova);gravarMeta({uid:c.uid,t:t,pend:false});
+            return guardar(nova)
+          })
+        })
+      }).catch(falhou).then(function(){
+        ocupado=false;if(deNovo){deNovo=false;sincronizar()}
+      })
+    }
+    function trocouConta(){
+      var n=window.NotasConta;if(!n)return;
+      if(n.uid){
+        if(conta&&conta.uid===n.uid)return;
+        conta={sb:n.sb,uid:n.uid};avisou=false;sincronizar()
+      }else if(conta){
+        conta=null;versao++;mostrar(null);apagarLocal()
+      }
+    }
+    window.addEventListener('notas:conta',trocouConta);
+    window.addEventListener('focus',sincronizar);
+    window.addEventListener('online',sincronizar);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)sincronizar()});
+    setInterval(function(){if(!document.hidden)sincronizar()},30000);
+
     bt.onclick=function(e){e.stopPropagation();inp.click()};
     inp.onchange=function(){
       var file=inp.files&&inp.files[0];inp.value='';
@@ -111,9 +180,11 @@
         var d;
         try{d=preparar(foto)}catch(e){aviso('warn','Não consegui processar essa imagem');return}
         finally{URL.revokeObjectURL(u)}
-        mexeu=true;mostrar(d);
+        mexeu=true;versao++;mostrar(d);avisou=false;
+        gravarMeta({uid:conta?conta.uid:null,pend:true});
         guardar(d).then(function(){aviso('check','Capa alterada')})
           .catch(function(){aviso('warn','Capa trocada, mas não deu para salvar')})
+          .then(sincronizar)
       };
       foto.onerror=function(){
         URL.revokeObjectURL(u);
@@ -123,7 +194,8 @@
     };
     /* carrega a capa salva (inclusive a da versão anterior, no localStorage) */
     banco('readonly',function(s){return s.get('capa')}).catch(function(){}).then(function(d){
-      if(!mexeu)mostrar(ler('notas_capa')||d||null)
+      if(!mexeu&&!atual)mostrar(ler('notas_capa')||d||null);
+      trocouConta()
     })
   })();
   aplicar()

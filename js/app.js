@@ -529,10 +529,10 @@ window.NotasInfo=function(){
   function start(session){
     uid=session.user.id;userName=(session.user.user_metadata||{}).nome||'';drawHi();ilha('greet');
     dbDoc={set:function(o){return sb.from('notas').upsert({user_id:uid,conteudo:o,updated_at:new Date().toISOString()}).then(function(r){if(r.error)throw r.error})}};
-    hideLogin();out.classList.add('on');setSync('Sincronizando\u2026');pull(true);
+    hideLogin();out.classList.add('on');window.NotasConta={sb:sb,uid:uid};window.dispatchEvent(new Event('notas:conta'));setSync('Sincronizando\u2026');pull(true);
     clearInterval(poll);poll=setInterval(function(){if(!document.hidden)pull()},30000);listen()
   }
-  function stop(){unlisten();uid=null;userName='';drawHi();dbDoc=null;clearInterval(poll);out.classList.remove('on');setSync('Salvo neste aparelho')}
+  function stop(){window.NotasConta={sb:sb,uid:null};window.dispatchEvent(new Event('notas:conta'));unlisten();uid=null;userName='';drawHi();dbDoc=null;clearInterval(poll);out.classList.remove('on');setSync('Salvo neste aparelho')}
   window.NotasAuth={show:function(){showLogin('')},logged:function(){return !!uid},setNome:function(n){return sb.auth.updateUser({data:{nome:n}}).then(function(r){if(r.error)throw r.error})}};
   function creds(){return{email:document.getElementById('lemail').value.trim(),password:pw.value}}
   function entrar(){
